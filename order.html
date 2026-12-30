@@ -2114,6 +2114,14 @@ checkAppUpdateStatus = function() {
   }
 };
 
+
+// Register Service Worker for PWABuilder & native Android/iOS installability (Network-First)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw-order.js').catch(() => {});
+  });
+}
+
 </script>
 </body>
 </html>
