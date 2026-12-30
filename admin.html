@@ -2,7 +2,16 @@
 <html lang="en" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="إدارة ISC">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1120">
+<link rel="manifest" href="./manifest-admin.json">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <title>شركة ISC التجارية — النظام السحابي المتكامل</title>
 <style>
   :root {
@@ -882,6 +891,32 @@
   .lyl-st-redeemed { background: #dcfce7; color: #166534; }
   .lyl-st-expired { background: #f1f5f9; color: #64748b; }
 
+
+  /* === V44 Final: البحث التلقائي الفوري لصنف فاتورة الشراء + احتواء حراري 80/58mm مضمون === */
+  .pi-suggest-box {
+    position: fixed; z-index: 900; background: #ffffff;
+    border: 2px solid #0284c7; border-radius: 10px;
+    box-shadow: 0 14px 32px rgba(15,23,42,0.22);
+    max-height: 240px; overflow-y: auto; min-width: 280px; display: none;
+  }
+  .pi-suggest-item {
+    padding: 7px 10px; border-bottom: 1px solid #f1f5f9; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    font-size: 12px;
+  }
+  .pi-suggest-item:hover { background: #e0f2fe; }
+  .pi-suggest-item b { color: #0f172a; }
+  .pi-suggest-item span { font-size: 11px; color: #0369a1; font-weight: 800; }
+
+
+  /* === V45: شارات مراحل الطلبية في الداشبورد === */
+  .ord-st-pill { display:inline-block; padding:3px 8px; border-radius:99px; font-size:11px; font-weight:900; white-space:nowrap; }
+  .osp-pending { background:#fef3c7; color:#92400e; border:1px solid #fcd34d; }
+  .osp-approved { background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc; }
+  .osp-preparing { background:#ede9fe; color:#5b21b6; border:1px solid #c4b5fd; }
+  .osp-delivering { background:#dcfce7; color:#166534; border:1px solid #86efac; }
+  .osp-delivered { background:#059669; color:#ffffff; }
+
 </style>
 </head>
 <body>
@@ -1049,6 +1084,7 @@
             <button class="dd-item" onclick="closeAllDropdowns();openProgramSettingsModal()">🖨️ إعدادات البرنامج والطباعة</button>
             <button class="dd-item" onclick="closeAllDropdowns();exportFullJsonBackup()">💾 نسخ احتياطي فوري (JSON)</button>
             <button class="dd-item" onclick="closeAllDropdowns();exportFullExcelBackup()">📊 نسخ احتياطي شامل (Excel)</button>
+            <button class="dd-item" data-perm="manage_settings" onclick="closeAllDropdowns();openAppUpdatesModal()">🚀 إدارة إصدارات التطبيقات والتحديث الإجباري</button>
             <button class="dd-item" data-perm="manage_settings" onclick="closeAllDropdowns();openSettingsModal()">📢 المستودعات والرسالة اليومية</button>
             <button class="dd-item" id="btnUsersPerms" data-perm="admin_only" onclick="closeAllDropdowns();openUsersModal()">🔐 المستخدمون والصلاحيات</button>
             <div class="dd-sep"></div>
@@ -2111,6 +2147,7 @@
         <div class="screen-hd">
           <h2>📱 إدارة تطبيق الصيادلة (القبول التلقائي، الموافقات، والحظر الفوري)</h2>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-amber" data-perm="manage_settings" onclick="openAppUpdatesModal()">🚀 التحديث الإجباري وروابط APK</button>
             <button class="btn btn-red" onclick="exportPharmAppUsersPdf()">📄 الحسابات PDF</button>
             <button class="btn btn-indigo" onclick="exportPharmAppUsersXlsx()">📥 الحسابات Excel</button>
             <button class="btn btn-teal" onclick="loadAllData()">🔄 تحديث</button>
@@ -3318,10 +3355,14 @@
       <span>🖨️ معاينة الفاتورة قبل الطباعة</span>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
         <select id="pvFormatSel" class="select" style="font-weight:800;font-size:12px;" onchange="refreshInvoicePreview()">
-          <option value="A4">📄 فاتورة A4 (نسختان)</option>
-          <option value="A5" selected>📄 فاتورة A5 (نسختان)</option>
-          <option value="CASHIER_80">🧾 كاشير رول 80mm (نسختان)</option>
-          <option value="CASHIER_58">🧾 كاشير رول 58mm (نسختان)</option>
+          <option value="A4">📄 فاتورة A4</option>
+          <option value="A5" selected>📄 فاتورة A5</option>
+          <option value="CASHIER_80">🧾 كاشير رول 80mm</option>
+          <option value="CASHIER_58">🧾 كاشير رول 58mm</option>
+        </select>
+        <select id="pvCopiesSel" class="select" style="font-weight:800;font-size:12px;" onchange="refreshInvoicePreview()">
+          <option value="1">1 نسخة</option>
+          <option value="2">2 نسختان</option>
         </select>
         <button class="btn btn-soft" style="padding:5px 9px;" onclick="adjustPreviewZoom(-0.15)" title="تصغير">🔍−</button>
         <span id="pvZoomLbl" style="font-size:12px;font-weight:800;min-width:44px;text-align:center;">100%</span>
@@ -3609,10 +3650,25 @@
           </select>
         </div>
       </div>
-      <div style="margin-bottom:10px;">
-        <label class="pf-lbl">اسم الطابعة المفضلة (للمرجعية في نافذة الطباعة):</label>
-        <input id="psPrinterName" class="input" style="width:100%;" placeholder="مثال: Canon PIXMA G3010 أو طابعة الكاشير الحرارية">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+        <div>
+          <label class="pf-lbl">🖨️ طابعة الفواتير العادية (A4 / A5):</label>
+          <select id="psNormalPrinterSel" class="select" style="width:100%;font-weight:700;">
+            <option value="">الطابعة الافتراضية للنظام</option>
+          </select>
+        </div>
+        <div>
+          <label class="pf-lbl">🧾 طابعة الكاشير الحرارية (80 / 58mm):</label>
+          <select id="psCashierPrinterSel" class="select" style="width:100%;font-weight:700;">
+            <option value="">الطابعة الافتراضية للنظام</option>
+          </select>
+        </div>
       </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:11.5px;color:#0369a1;background:#f0f9ff;padding:6px 10px;border-radius:8px;border:1px solid #bae6fd;">
+        <span id="psPrintersStatusLbl">💡 في تطبيق سطح المكتب (EXE) يتم جلب طابعات الويندوز تلقائياً والطباعة عليها مباشرة.</span>
+        <button class="btn btn-soft" style="padding:3px 8px;font-size:11px;" onclick="requestDesktopPrintersList()">🔄 تحديث الطابعات</button>
+      </div>
+      <input type="hidden" id="psPrinterName">
       <div style="margin-bottom:10px;">
         <label class="pf-lbl">عملة عرض الصندوق والكشوف:</label>
         <select id="psDisplayCurrency" class="select" style="width:100%;font-weight:800;">
@@ -3651,6 +3707,100 @@
 
 
 <!-- النافذة المستقلة الحية: رصيد وجرد الصنف أثناء إدخال فاتورة المبيع -->
+
+<!-- نافذة إدارة إصدارات التطبيقات والتحديث الإجباري وروابط التحميل (V43 Live-APK) -->
+<div class="modal-bg" id="appUpdatesModal">
+  <div class="modal" style="max-width:760px;">
+    <h3>
+      <span>🚀 إدارة إصدارات التطبيقات والتحديث الإجباري وروابط التحميل</span>
+      <button class="btn btn-slate" onclick="closeModal('appUpdatesModal')">إغلاق</button>
+    </h3>
+
+    <!-- روابط الإرسال السريعة للصيادلة -->
+    <div style="background:linear-gradient(135deg,#0b1120,#172554);color:#fff;border:1.5px solid #d4af37;border-radius:12px;padding:12px 14px;margin-bottom:12px;">
+      <div style="font-size:13px;font-weight:900;color:#fde047;margin-bottom:8px;">🔗 روابطك الجاهزة للإرسال إلى الصيادلة (أو لبناء APK عبر WebIntoApp بالرابط المباشر):</div>
+      <div style="display:flex;flex-direction:column;gap:7px;font-size:12px;">
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <span style="min-width:140px;font-weight:800;color:#93c5fd;">📥 رابط صفحة التحميل:</span>
+          <input id="auLinkDownload" class="input" dir="ltr" readonly value="https://saadeldeinisc-ai.github.io/Sales-ISC/download.html" style="flex:1;min-width:220px;font-family:Consolas;font-weight:800;background:#f8fafc;">
+          <button class="btn btn-green" style="padding:6px 10px;" onclick="copyTextFieldVal('auLinkDownload','تم نسخ رابط صفحة التحميل لإرساله للصيادلة!')">📋 نسخ</button>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <span style="min-width:140px;font-weight:800;color:#a7f3d0;">🌐 رابط التطبيق المباشر:</span>
+          <input id="auLinkOrder" class="input" dir="ltr" readonly value="https://saadeldeinisc-ai.github.io/Sales-ISC/order.html" style="flex:1;min-width:220px;font-family:Consolas;font-weight:800;background:#f8fafc;">
+          <button class="btn btn-blue" style="padding:6px 10px;" onclick="copyTextFieldVal('auLinkOrder','تم نسخ الرابط المباشر (لوضعه في WebIntoApp URL)!')">📋 نسخ</button>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <span style="min-width:140px;font-weight:800;color:#fde047;">🚚 تطبيق المندوبين:</span>
+          <input id="auLinkRep" class="input" dir="ltr" readonly value="https://saadeldeinisc-ai.github.io/Sales-ISC/" style="flex:1;min-width:220px;font-family:Consolas;font-weight:800;background:#f8fafc;">
+          <button class="btn btn-amber" style="padding:6px 10px;" onclick="copyTextFieldVal('auLinkRep','تم نسخ رابط تطبيق المندوبين (آيفون وأندرويد)!')">📋 نسخ</button>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <span style="min-width:140px;font-weight:800;color:#f9a8d4;">📱 إدارة الموبايل:</span>
+          <input id="auLinkAdmin" class="input" dir="ltr" readonly value="https://saadeldeinisc-ai.github.io/Sales-ISC/admin.html" style="flex:1;min-width:220px;font-family:Consolas;font-weight:800;background:#f8fafc;">
+          <button class="btn btn-indigo" style="padding:6px 10px;" onclick="copyTextFieldVal('auLinkAdmin','تم نسخ رابط لوحة الإدارة لتثبيتها على موبايلك!')">📋 نسخ</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+      <!-- تطبيق الصيدلاني -->
+      <div class="section-box" style="margin:0;border-top:3px solid #059669;">
+        <b style="font-size:14px;color:#065f46;display:block;margin-bottom:8px;">📱 تطبيق الصيدلاني (الإصدار المضمن: 7.0)</b>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px;">
+          <div>
+            <label class="pf-lbl">الإصدار المطلوب:</label>
+            <input id="auPharmVer" class="input" dir="ltr" style="width:100%;text-align:center;font-weight:900;" value="7.0" placeholder="7.0">
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <label style="display:flex;align-items:center;gap:5px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:7px 9px;border-radius:8px;font-size:12px;font-weight:900;width:100%;cursor:pointer;">
+              <input type="checkbox" id="auPharmForce"> 🔒 تحديث إجباري
+            </label>
+          </div>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label class="pf-lbl">رابط تحميل APK من GitHub Releases:</label>
+          <input id="auPharmApk" class="input" dir="ltr" style="width:100%;font-family:Consolas;font-size:11.5px;" placeholder="https://github.com/.../releases/download/.../app.apk">
+        </div>
+        <div>
+          <label class="pf-lbl">شرح ما هو التحديث (يظهر للصيدلي):</label>
+          <textarea id="auPharmNotes" rows="4" class="input" style="width:100%;font-size:12px;" placeholder="• إضافة عروض وحسومات جديدة..."></textarea>
+        </div>
+      </div>
+
+      <!-- تطبيق المندوبين -->
+      <div class="section-box" style="margin:0;border-top:3px solid #0284c7;">
+        <b style="font-size:14px;color:#0369a1;display:block;margin-bottom:8px;">🚚 تطبيق المندوبين (الإصدار المضمن: 23.0)</b>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px;">
+          <div>
+            <label class="pf-lbl">الإصدار المطلوب:</label>
+            <input id="auRepVer" class="input" dir="ltr" style="width:100%;text-align:center;font-weight:900;" value="23.0" placeholder="23.0">
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <label style="display:flex;align-items:center;gap:5px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:7px 9px;border-radius:8px;font-size:12px;font-weight:900;width:100%;cursor:pointer;">
+              <input type="checkbox" id="auRepForce"> 🔒 تحديث إجباري
+            </label>
+          </div>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label class="pf-lbl">رابط تحميل APK للمندوبين (اختياري):</label>
+          <input id="auRepApk" class="input" dir="ltr" style="width:100%;font-family:Consolas;font-size:11.5px;" placeholder="https://github.com/.../releases/download/.../rep.apk">
+        </div>
+        <div>
+          <label class="pf-lbl">شرح ما هو التحديث (يظهر للمندوب):</label>
+          <textarea id="auRepNotes" rows="4" class="input" style="width:100%;font-size:12px;" placeholder="• دعم العروض المتعددة وتحسينات..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div style="font-size:12px;color:#475569;background:#f8fafc;border:1px solid #cbd5e1;border-radius:9px;padding:8px 11px;margin-bottom:12px;">
+      💡 <b>كيف يعمل التحديث الإجباري؟</b> عندما ترفع رقم الإصدار (مثلاً من <code>5.0</code> إلى <code>5.1</code>) وتفعّل <b>🔒 تحديث إجباري</b>، يتوقف التطبيق القديم فوراً عند الصيدلي أو المندوب وتظهر له رسالة <b>شرح التحديث</b> مع زر تحميل الـ APK الجديد أو التحديث الفوري، كما تتحدث صفحة <code>download.html</code> تلقائياً بنفس الرابط!
+    </div>
+
+    <button class="btn btn-green" style="width:100%;padding:11px;font-size:14.5px;" onclick="saveAppUpdatesConfig()">💾 حفظ إعدادات الإصدارات وتطبيقها فوراً على السحابة</button>
+  </div>
+</div>
+
 <div class="modal-bg" id="liveItemStockModal">
   <div class="modal">
     <h3>
@@ -3679,7 +3829,30 @@
   <button class="btn btn-red" style="padding:4px 9px;font-size:11px;" onclick="mdiCloseAllWindows()">✕ إغلاق الكل</button>
 </div>
 
+
+<!-- نافذة سريعة لتسليم الطلبية للموزع وتحديث حالتها عند الصيدلاني فوراً -->
+<div class="modal-bg" id="quickDistAssignModal">
+  <div class="modal" style="max-width:440px;">
+    <h3>
+      <span>🚚 تسليم الطلبية للموزّع (جاري التوصيل)</span>
+      <button class="btn btn-slate" onclick="closeModal('quickDistAssignModal')">إغلاق</button>
+    </h3>
+    <input type="hidden" id="qdaOrderId">
+    <div id="qdaOrderInfo" style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:9px;padding:9px 11px;margin-bottom:10px;font-size:12.5px;font-weight:800;color:#0369a1;"></div>
+    <div style="margin-bottom:10px;">
+      <label class="pf-lbl">اختر الموزّع:</label>
+      <select id="qdaDistSel" class="select" style="width:100%;font-weight:800;"></select>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label class="pf-lbl">أو اكتب اسم موزع آخر يدوياً (اختياري):</label>
+      <input id="qdaDistManual" class="input" style="width:100%;" placeholder="اسم الموزع إذا لم يكن بالقائمة...">
+    </div>
+    <button class="btn btn-green" style="width:100%;padding:11px;font-size:14px;" onclick="confirmQuickDistAssign()">🚚 تأكيد التسليم للموزّع (يظهر للصيدلي: جاري التوصيل)</button>
+  </div>
+</div>
+
 <div id="printArea" style="display:none;"></div>
+<div id="piSuggestBox" class="pi-suggest-box"></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -14625,6 +14798,733 @@ switchMainScreen = function(screenKey, closeMobile = true) {
   const nb = document.getElementById("nav_discounts_loyalty");
   if (nb) nb.classList.toggle("active", screenKey === "discounts_loyalty");
   if (screenKey === "discounts_loyalty") renderDiscountsLoyaltyHub();
+};
+
+
+// ==================== V43 Live-APK: App Versions & Forced Updates Manager ====================
+function getAppUpdatesConfigLocal() {
+  const def = {
+    pharm_ver: "5.0",
+    pharm_force: false,
+    pharm_notes: "• تصفح الشركات والعروض والاستثناءات المتغيرة لحظة بلحظة\n• بطاقة الولاء والختم الإلكتروني بشعار المستودع\n• الوضع الليلي والنهاري وتخصيص ألوان التطبيق",
+    pharm_apk_url: "",
+    rep_ver: "21.0",
+    rep_force: false,
+    rep_notes: "• دعم العروض المتعددة لكل صنف\n• تحسين سرعة المزامنة واستقرار التطبيق",
+    rep_apk_url: ""
+  };
+  try {
+    if (db.settings && db.settings.app_updates_json) {
+      return Object.assign(def, JSON.parse(String(db.settings.app_updates_json)));
+    }
+  } catch (e) {}
+  return def;
+}
+
+function openAppUpdatesModal() {
+  const c = getAppUpdatesConfigLocal();
+  document.getElementById("auPharmVer").value = c.pharm_ver || "5.0";
+  document.getElementById("auPharmForce").checked = Boolean(c.pharm_force);
+  document.getElementById("auPharmApk").value = c.pharm_apk_url || "";
+  document.getElementById("auPharmNotes").value = c.pharm_notes || "";
+  document.getElementById("auRepVer").value = c.rep_ver || "21.0";
+  document.getElementById("auRepForce").checked = Boolean(c.rep_force);
+  document.getElementById("auRepApk").value = c.rep_apk_url || "";
+  document.getElementById("auRepNotes").value = c.rep_notes || "";
+  openModal("appUpdatesModal");
+}
+
+async function saveAppUpdatesConfig() {
+  const cfg = {
+    pharm_ver: (document.getElementById("auPharmVer").value || "5.0").trim(),
+    pharm_force: Boolean(document.getElementById("auPharmForce").checked),
+    pharm_apk_url: (document.getElementById("auPharmApk").value || "").trim(),
+    pharm_notes: (document.getElementById("auPharmNotes").value || "").trim(),
+    rep_ver: (document.getElementById("auRepVer").value || "21.0").trim(),
+    rep_force: Boolean(document.getElementById("auRepForce").checked),
+    rep_apk_url: (document.getElementById("auRepApk").value || "").trim(),
+    rep_notes: (document.getElementById("auRepNotes").value || "").trim()
+  };
+  showToast("⏳ جاري حفظ إعدادات الإصدارات والتحديثات في السحابة...");
+  const res = await apiPost({ action: "admin_save_settings", app_updates_json: JSON.stringify(cfg) });
+  if (res.ok) {
+    db.settings.app_updates_json = JSON.stringify(cfg);
+    showToast("✅ تم حفظ وتفعيل إعدادات الإصدارات وروابط التحميل بنجاح!");
+  } else {
+    alert("تعذر الحفظ: " + (res.message || "تأكد من تحديث السيرفر إلى V27"));
+  }
+}
+
+function copyTextFieldVal(id, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.select();
+  try { navigator.clipboard.writeText(el.value); } catch (e) { document.execCommand("copy"); }
+  showToast(msg || "تم النسخ!");
+}
+
+
+// ==================== V44 Final Engine: Instant Purchase Search + Fixed Live Stock + Immediate Client Display + Exact 1/2 Copies + Auto-Fit 80mm + Windows Printers ====================
+
+// ---------- A. Windows Native Printers Bridge (C# WebView2) ----------
+window.ISC_DESKTOP_PRINTERS = [];
+window.ISC_DEFAULT_PRINTER = "";
+
+function requestDesktopPrintersList() {
+  try {
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.postMessage(JSON.stringify({ cmd: "GET_PRINTERS" }));
+    }
+  } catch (e) {}
+}
+
+window.onDesktopPrintersLoaded = function(printersArr, defaultPrinter) {
+  window.ISC_DESKTOP_PRINTERS = Array.isArray(printersArr) ? printersArr : [];
+  window.ISC_DEFAULT_PRINTER = String(defaultPrinter || "");
+  populateWindowsPrintersSelects();
+};
+
+function populateWindowsPrintersSelects() {
+  const s = getProgramSettings();
+  const list = window.ISC_DESKTOP_PRINTERS || [];
+  const defP = window.ISC_DEFAULT_PRINTER || "";
+  const buildOpts = (savedVal) => {
+    let h = `<option value="">الطابعة الافتراضية للنظام${defP ? ' (' + escHtml(defP) + ')' : ''}</option>`;
+    const seen = new Set();
+    list.forEach(p => {
+      seen.add(p);
+      h += `<option value="${escHtml(p)}" ${savedVal === p ? 'selected' : ''}>${escHtml(p)}</option>`;
+    });
+    if (savedVal && !seen.has(savedVal)) {
+      h += `<option value="${escHtml(savedVal)}" selected>${escHtml(savedVal)} (محفوظة)</option>`;
+    }
+    return h;
+  };
+  const nSel = document.getElementById("psNormalPrinterSel");
+  const cSel = document.getElementById("psCashierPrinterSel");
+  if (nSel) nSel.innerHTML = buildOpts(s.normalPrinter || s.printerName || "");
+  if (cSel) cSel.innerHTML = buildOpts(s.cashierPrinter || "");
+  const lbl = document.getElementById("psPrintersStatusLbl");
+  if (lbl) {
+    lbl.textContent = list.length > 0
+      ? `✅ تم التعرف على ${fmtInt(list.length)} طابعة مثبتة على الويندوز — اختر الطابعة واحفظها للطباعة الفورية.`
+      : "💡 في تطبيق سطح المكتب (EXE) يتم جلب طابعات الويندوز تلقائياً؛ في المتصفح تفتح نافذة طابعات النظام.";
+  }
+}
+
+// Upgrade getProgramSettings / openProgramSettingsModal / saveProgramSettings to persist Normal & Cashier Printers + Copies
+const _origGetProgSetV44 = getProgramSettings;
+getProgramSettings = function() {
+  const base = _origGetProgSetV44();
+  return Object.assign({ normalPrinter: "", cashierPrinter: "", printCopies: 1 }, base);
+};
+
+openProgramSettingsModal = function() {
+  const s = getProgramSettings();
+  document.getElementById("psPrintFormat").value = s.printFormat || "A5";
+  document.getElementById("psPrintCopies").value = String(Math.max(1, Number(s.printCopies || 1)));
+  if (document.getElementById("psPrinterName")) document.getElementById("psPrinterName").value = s.normalPrinter || s.printerName || "";
+  if (document.getElementById("psDisplayCurrency")) document.getElementById("psDisplayCurrency").value = s.displayCurrency || "SYP_NEW";
+  document.getElementById("psShowPrevBal").checked = (s.showPrevBal !== false);
+  document.getElementById("psDirectPrint").checked = Boolean(s.directPrint);
+  requestDesktopPrintersList();
+  populateWindowsPrintersSelects();
+  openModal("programSettingsModal");
+};
+
+saveProgramSettings = function() {
+  const normalP = document.getElementById("psNormalPrinterSel")?.value || "";
+  const cashierP = document.getElementById("psCashierPrinterSel")?.value || "";
+  const copiesVal = Math.max(1, parseInt(document.getElementById("psPrintCopies")?.value || "1", 10));
+  const dispCurr = document.getElementById("psDisplayCurrency")?.value || "SYP_NEW";
+  const s = {
+    printFormat: document.getElementById("psPrintFormat").value || "A5",
+    printCopies: copiesVal,
+    printerName: normalP,
+    normalPrinter: normalP,
+    cashierPrinter: cashierP,
+    displayCurrency: dispCurr,
+    showPrevBal: Boolean(document.getElementById("psShowPrevBal").checked),
+    directPrint: Boolean(document.getElementById("psDirectPrint").checked)
+  };
+  try { localStorage.setItem("ISC_PROGRAM_SETTINGS", JSON.stringify(s)); } catch (e) {}
+  const topCurr = document.getElementById("topDisplayCurrSel");
+  if (topCurr) topCurr.value = dispCurr;
+  closeModal("programSettingsModal");
+  showToast(`✅ تم حفظ إعدادات الطباعة (${getPrintFormatLabel(s.printFormat)} — ${copiesVal === 1 ? 'نسخة واحدة' : copiesVal + ' نسخ'})`);
+};
+
+function getTargetPrinterForFormat(fmt) {
+  const s = getProgramSettings();
+  if (fmt === "CASHIER" || fmt === "CASHIER_80" || fmt === "CASHIER_58") return s.cashierPrinter || "";
+  return s.normalPrinter || s.printerName || "";
+}
+
+function dispatchNativeOrBrowserPrint(fmt, copies = 1) {
+  const ps = getProgramSettings();
+  const targetPrinter = getTargetPrinterForFormat(fmt);
+  try {
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.postMessage(JSON.stringify({
+        cmd: "PRINT_DOC",
+        printerName: targetPrinter,
+        format: fmt,
+        copies: 1, // Copies are already rendered cleanly in HTML (نسخة الإدارة / نسخة الزبون)
+        silent: Boolean(ps.directPrint && targetPrinter)
+      }));
+      return true;
+    }
+  } catch (e) {}
+  window.print();
+  return false;
+}
+
+// ---------- B. Fix Cashier 80mm / 58mm Auto-Fit (Never Overflows Thermal Paper!) ----------
+const _origBuildCopyV44 = buildSingleInvoiceCopyHtml;
+buildSingleInvoiceCopyHtml = function(o, format, copyLabel) {
+  const isCash = (format === "CASHIER" || format === "CASHIER_80" || format === "CASHIER_58");
+  if (!isCash) return _origBuildCopyV44(o, format, copyLabel);
+
+  const wh = db.settings.warehouse_name || "المستودع الفعال";
+  const is58 = (format === "CASHIER_58");
+  // Safe printable width: 70mm for 80mm roll, 48mm for 58mm roll -> guaranteed auto-fit with zero horizontal clipping!
+  const safeMaxW = is58 ? "48mm" : "70mm";
+  const fontSz = is58 ? "8.5px" : "9.5px";
+  const logoHtml = savedLogo ? `<img src="${savedLogo}" style="max-height:${is58 ? '32px' : '40px'};max-width:95%;object-fit:contain;">` : "";
+  const lines = parseOrderLines(o);
+  let grandTotal = 0;
+
+  const rowsHtml = lines.map(ln => {
+    const qty = Number(ln.qty || 0), bon = Number(ln.bonus || 0), net = Number(ln.net_price || 0), pub = Number(ln.public_price || 0);
+    const val = qty * net; grandTotal += val;
+    const itemLabel = pub > 0 ? `${escHtml(ln.item_name)} <span style="font-size:8px;color:#334155;">(عم ${fmtInt(pub)})</span>` : escHtml(ln.item_name);
+    return `<tr style="border-bottom:1px dashed #94a3b8;">
+      <td style="padding:3px 1px;font-weight:800;word-break:break-word;">${itemLabel}</td>
+      <td style="text-align:center;padding:3px 1px;">${fmtInt(net)}</td>
+      <td style="text-align:center;padding:3px 1px;font-weight:900;">${fmtInt(qty)}</td>
+      <td style="text-align:center;padding:3px 1px;">${bon > 0 ? fmtInt(bon) : '—'}</td>
+      <td style="text-align:left;padding:3px 1px;font-weight:900;">${fmtInt(val)}</td>
+    </tr>`;
+  }).join("");
+
+  const discAmt = Math.max(0, Number(o.discount_amount || 0));
+  const netVal = calcOrderTotal(o);
+  if (grandTotal === 0) grandTotal = netVal + discAmt;
+
+  const discBlock = discAmt > 0
+    ? `<div style="margin-top:4px;padding:3px 4px;border:1px dashed #000;font-size:${fontSz};">
+         <div style="display:flex;justify-content:space-between;"><span>قبل الحسم:</span><b>${fmtInt(grandTotal)}</b></div>
+         <div style="display:flex;justify-content:space-between;"><span>حسم خاص:</span><b>-${fmtInt(discAmt)}</b></div>
+         ${o.discount_details ? `<div style="font-size:8px;">${escHtml(o.discount_details)}</div>` : ''}
+       </div>`
+    : "";
+
+  return `<div style="width:100%;max-width:${safeMaxW};margin:0 auto;padding:1.5mm;font-family:'Segoe UI',Tahoma,Arial;direction:rtl;color:#000;font-size:${fontSz};box-sizing:border-box;overflow:hidden;border-bottom:1.5px dashed #000;">
+    <div style="text-align:center;border-bottom:1.5px solid #000;padding-bottom:4px;margin-bottom:4px;">
+      ${logoHtml}
+      <div style="font-size:${is58 ? '12px' : '13.5px'};font-weight:900;margin-top:2px;">${escHtml(wh)}</div>
+      ${getWhPhoneLineHtml(true)}
+      <div style="font-size:9px;font-weight:800;background:#000;color:#fff;display:inline-block;padding:1px 8px;border-radius:99px;margin-top:2px;">${copyLabel}</div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-weight:800;margin-bottom:2px;"><span>فاتورة #${fmtInt(o.order_id)}</span><span style="direction:ltr;">${escHtml(String(o.created_at || '').slice(0,16))}</span></div>
+    <div style="margin-bottom:2px;word-break:break-word;"><b>العميل:</b> ${escHtml(o.pharmacy_name)} ${o.region_name ? '(' + escHtml(o.region_name) + ')' : ''}</div>
+    <div style="margin-bottom:4px;"><b>المندوب:</b> ${escHtml(o.rep_name)}</div>
+    <table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:${is58 ? '8px' : '9px'};">
+      <thead><tr style="border-top:1.5px solid #000;border-bottom:1.5px solid #000;background:#f1f5f9;">
+        <th style="width:38%;text-align:right;padding:3px 1px;">الصنف</th>
+        <th style="width:18%;text-align:center;padding:3px 1px;">النت</th>
+        <th style="width:12%;text-align:center;padding:3px 1px;">عدد</th>
+        <th style="width:10%;text-align:center;padding:3px 1px;">بون</th>
+        <th style="width:22%;text-align:left;padding:3px 1px;">القيمة</th>
+      </tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+    ${discBlock}
+    <div style="margin-top:5px;padding:4px 5px;border:1.5px solid #000;display:flex;justify-content:space-between;font-size:${is58 ? '10.5px' : '12px'};font-weight:900;">
+      <span>الصافي النهائي:</span><span>${fmtInt(netVal)} ل.س</span>
+    </div>
+    ${o.notes ? `<div style="margin-top:4px;font-size:8.5px;word-break:break-word;"><b>ملاحظات:</b> ${escHtml(o.notes)}</div>` : ''}
+    <div style="text-align:center;margin-top:4px;font-size:8px;color:#334155;">طباعة: <span dir="ltr" style="display:inline-block;">${getOfficialDateTimeStr()}</span></div>
+    ${getSubtleIscFooterHtml(true)}
+  </div>`;
+};
+
+// ---------- C. Strictly Respect 1 Copy vs 2 Copies Across ALL Invoice Preview & Print Paths! ----------
+printOrderInvoice = function(orderId, format) {
+  pvCurrentOrderId = orderId;
+  pvZoomLevel = 1;
+  const ps = getProgramSettings();
+  const sel = document.getElementById("pvFormatSel");
+  if (sel) sel.value = (format === "CASHIER") ? "CASHIER_80" : (format || ps.printFormat || "A5");
+  const cSel = document.getElementById("pvCopiesSel");
+  if (cSel) cSel.value = String(Math.max(1, Number(ps.printCopies || 1)));
+  refreshInvoicePreview();
+  openModal("invoicePreviewModal");
+};
+
+refreshInvoicePreview = function() {
+  const o = (db.orders || []).find(x => String(x.order_id) === String(pvCurrentOrderId));
+  if (!o) return;
+  const ps = getProgramSettings();
+  const fmt = document.getElementById("pvFormatSel")?.value || ps.printFormat || "A5";
+  const copies = Math.max(1, parseInt(document.getElementById("pvCopiesSel")?.value || String(ps.printCopies || 1), 10));
+  const labels = ["نسخة الإدارة", "نسخة العميل"];
+  const invTotal = calcOrderTotal(o);
+  const curBal = getClientPrevBalance(o.pharmacy_name);
+  const prevBal = curBal - invTotal;
+  const balHtml = ps.showPrevBal
+    ? `<div style="margin-top:5px;padding:4px 6px;background:#fffbeb;border:1px solid #f59e0b;border-radius:5px;font-size:${fmt.startsWith('CASHIER') ? '9px' : '11px'};display:flex;justify-content:space-between;font-weight:800;"><span>الرصيد السابق: ${fmtInt(prevBal)}</span><span>الرصيد الحالي: ${fmtInt(curBal)}</span></div>`
+    : "";
+
+  let parts = [];
+  for (let i = 0; i < copies; i++) {
+    let cp = buildSingleInvoiceCopyHtml(o, fmt, copies === 1 ? "نسخة معتمدة" : (labels[i] || ("نسخة " + (i + 1))));
+    if (balHtml) cp = cp.replace("</div>\n    <div style=\"margin-top:12px", balHtml + "</div>\n    <div style=\"margin-top:12px");
+    parts.push(`<div style="${i < copies - 1 ? 'margin-bottom:14px;' : ''}">${cp}</div>`);
+  }
+  const st = document.getElementById("pvStage");
+  if (st) {
+    st.innerHTML = parts.join("");
+    st.style.transform = `scale(${pvZoomLevel})`;
+  }
+  const lbl = document.getElementById("pvZoomLbl");
+  if (lbl) lbl.textContent = Math.round(pvZoomLevel * 100) + "%";
+};
+
+executeInvoicePreviewPrint = async function() {
+  const o = (db.orders || []).find(x => String(x.order_id) === String(pvCurrentOrderId));
+  if (!o) return;
+  const ps = getProgramSettings();
+  const fmt = document.getElementById("pvFormatSel")?.value || ps.printFormat || "A5";
+  const copies = Math.max(1, parseInt(document.getElementById("pvCopiesSel")?.value || String(ps.printCopies || 1), 10));
+  const labels = ["نسخة الإدارة", "نسخة العميل"];
+
+  let htmlAll = "";
+  for (let i = 0; i < copies; i++) {
+    const lbl = copies === 1 ? "نسخة معتمدة" : (labels[i] || ("نسخة " + (i + 1)));
+    const cp = buildSingleInvoiceCopyHtml(o, fmt, lbl);
+    htmlAll += (fmt === "A4" || fmt === "A5")
+      ? `<div class="${i < copies - 1 ? 'page-break' : ''}">${cp}</div>`
+      : `<div style="${i < copies - 1 ? 'margin-bottom:8mm;' : ''}">${cp}</div>`;
+  }
+
+  let pageCss = "@page { size: A5 portrait; margin: 5mm; }";
+  if (fmt === "A4") pageCss = "@page { size: A4 portrait; margin: 8mm; }";
+  else if (fmt === "CASHIER_80" || fmt === "CASHIER") pageCss = "@page { size: 80mm auto; margin: 0; }";
+  else if (fmt === "CASHIER_58") pageCss = "@page { size: 58mm auto; margin: 0; }";
+
+  let dynStyle = document.getElementById("dynamicPrintPageStyle");
+  if (!dynStyle) { dynStyle = document.createElement("style"); dynStyle.id = "dynamicPrintPageStyle"; document.head.appendChild(dynStyle); }
+  dynStyle.textContent = `@media print { ${pageCss} }`;
+
+  const area = document.getElementById("printArea");
+  area.innerHTML = htmlAll;
+  area.style.display = "block";
+  dispatchNativeOrBrowserPrint(fmt, copies);
+  setTimeout(() => { area.style.display = "none"; }, 800);
+
+  o.is_printed = true;
+  renderOrdersTable();
+  await apiPost({ action: "admin_mark_order_printed", order_id: o.order_id });
+};
+
+// Also ensure openUniversalPrintDoc uses safe 70mm/48mm thermal auto-fit & passes target printer to Desktop C# WebView2
+const _origOpenUnivV44 = openUniversalPrintDoc;
+openUniversalPrintDoc = function(innerHtml, docTitle, format = "A4") {
+  const safeTitle = sanitizeFileName(docTitle || "مستند_ISC");
+  const targetPrinter = getTargetPrinterForFormat(format);
+  const ps = getProgramSettings();
+  let pageCss = "@page { size: A4 portrait; margin: 8mm; }";
+  let sheetMaxW = "210mm", sheetPad = "7mm";
+  if (format === "A4_LANDSCAPE") { pageCss = "@page { size: A4 landscape; margin: 7mm; }"; sheetMaxW = "297mm"; }
+  else if (format === "A5") { pageCss = "@page { size: A5 portrait; margin: 5mm; }"; sheetMaxW = "148mm"; sheetPad = "5mm"; }
+  else if (format === "CASHIER_80" || format === "CASHIER") { pageCss = "@page { size: 80mm auto; margin: 0; }"; sheetMaxW = "70mm"; sheetPad = "1.5mm"; }
+  else if (format === "CASHIER_58") { pageCss = "@page { size: 58mm auto; margin: 0; }"; sheetMaxW = "48mm"; sheetPad = "1mm"; }
+
+  const fullHtml = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${escHtml(safeTitle)}</title>
+  <style>${pageCss}*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}body{margin:0;padding:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;background:#e2e8f0;color:#0f172a;}.pv-bar{position:sticky;top:0;z-index:99;background:#0f172a;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid #d4af37;}.pv-bar button{border:none;border-radius:8px;padding:7px 14px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;color:#fff;}.pv-sheet{width:100%;max-width:${sheetMaxW};margin:12px auto;background:#fff;padding:${sheetPad};border-radius:10px;box-shadow:0 8px 28px rgba(15,23,42,0.18);overflow:hidden;}table{width:100%;border-collapse:collapse;}@media print{.pv-bar{display:none!important;}body{background:#fff!important;}.pv-sheet{margin:0!important;box-shadow:none!important;border-radius:0!important;width:100%!important;max-width:${sheetMaxW}!important;padding:${sheetPad}!important;}}.page-break{page-break-after:always;break-after:page;}</style></head><body>
+  <div class="pv-bar"><div><b>🖨️ ${escHtml(docTitle || 'معاينة')}</b>${targetPrinter ? ` <span style="font-size:11px;color:#fde047;">(${escHtml(targetPrinter)})</span>` : ''}</div><div style="display:flex;gap:7px;"><button style="background:#059669;" onclick="doPrintNow()">🖨️ طباعة / PDF</button><button style="background:#dc2626;" onclick="doCloseWin()">✕ إغلاق</button></div></div>
+  <div class="pv-sheet">${innerHtml}</div>
+  <script>
+    function doPrintNow(){
+      try{ if(window.chrome&&window.chrome.webview){ window.chrome.webview.postMessage(JSON.stringify({cmd:'PRINT_DOC',printerName:${JSON.stringify(targetPrinter)},format:${JSON.stringify(format)},copies:1,silent:${Boolean(ps.directPrint && targetPrinter)}})); return; } }catch(e){}
+      window.print();
+    }
+    function doCloseWin(){
+      try{ if(window.chrome&&window.chrome.webview) window.chrome.webview.postMessage('CLOSE_WINDOW'); }catch(e){}
+      window.close();
+    }
+    window.onload=function(){ setTimeout(doPrintNow, 320); };
+  <\/script></body></html>`;
+  const w = window.open("", "_blank");
+  if (w) { w.document.open(); w.document.write(fullHtml); w.document.close(); }
+  else {
+    const area = document.getElementById("printArea");
+    area.innerHTML = innerHtml;
+    area.style.display = "block";
+    dispatchNativeOrBrowserPrint(format, 1);
+    setTimeout(() => { area.style.display = "none"; }, 800);
+  }
+};
+
+// ---------- D. Fix Live Item Stock Window Double-Deduction Bug (No More False "-5 عجز"!) ----------
+const _origGetLiveMetricsV44 = getLiveItemMetrics;
+getLiveItemMetrics = function(itemName) {
+  const m = _origGetLiveMetricsV44(itemName);
+  if (!m) return null;
+  const k = normAr(itemName);
+
+  // If the current Sale Invoice on screen was ALREADY saved (currentSiSavedId is set):
+  // Its quantities are ALREADY deducted from prod.stock_qty on the server!
+  if (currentSiSavedId) {
+    if (!currentSiDirty) {
+      // Invoice is already saved & unmodified -> do NOT subtract its qty a second time!
+      m.afterInvoiceStock = m.currentStock;
+      m.alreadyPosted = true;
+    } else {
+      // Editing an existing saved invoice -> calculate NET difference (oldSavedQty - newTypedQty)
+      const origOrd = (db.orders || []).find(o => String(o.order_id) === String(currentSiSavedId));
+      let origQty = 0;
+      if (origOrd) {
+        parseOrderLines(origOrd).forEach(ln => {
+          if (normAr(ln.item_name) === k) origQty += Math.abs(Number(ln.qty || 0)) + Math.abs(Number(ln.bonus || 0));
+        });
+      }
+      const delta = m.totalReqInInv - origQty;
+      m.afterInvoiceStock = m.isRet ? (m.currentStock + delta) : (m.currentStock - delta);
+      m.alreadyPosted = false;
+    }
+  }
+  return m;
+};
+
+const _origRenderLiveStockV44 = renderLiveItemStockWindow;
+renderLiveItemStockWindow = function(itemName) {
+  _origRenderLiveStockV44(itemName);
+  const m = getLiveItemMetrics(itemName);
+  if (m && m.alreadyPosted) {
+    const box = document.getElementById("lsContentBox");
+    if (box) {
+      box.insertAdjacentHTML("afterbegin", `<div style="background:#dcfce7;border:1.5px solid #16a34a;color:#166534;border-radius:9px;padding:6px 10px;margin-bottom:8px;font-size:11.5px;font-weight:900;">✅ هذه الفاتورة (#${currentSiSavedId}) مرحّلة ومخصومة مسبقاً من الجرد — الرصيد المتبقي الفعلي هو (${fmtInt(m.currentStock)} قطعة).</div>`);
+    }
+  }
+};
+
+// ---------- E. Instant Smart Autocomplete & Auto-Fill Company on Purchase Invoice ----------
+let activePiSuggestInput = null;
+
+function showPiItemSuggestions(inp) {
+  const box = document.getElementById("piSuggestBox");
+  if (!box || !inp) return;
+  activePiSuggestInput = inp;
+  const q = normAr(inp.value || "");
+  const prods = db.products || [];
+  const matches = (q
+    ? prods.filter(p => normAr((p.item_name || "") + " " + (p.company_name || "")).includes(q))
+    : prods
+  ).slice(0, 14);
+
+  if (matches.length === 0) { box.style.display = "none"; return; }
+  const rect = inp.getBoundingClientRect();
+  box.style.top = (rect.bottom + 3) + "px";
+  box.style.left = Math.max(8, Math.min(window.innerWidth - 320, rect.left)) + "px";
+  box.style.width = Math.max(290, rect.width + 60) + "px";
+  box.innerHTML = matches.map((p, idx) => `<div class="pi-suggest-item" onmousedown="event.preventDefault();pickPiSuggestedItem('${escHtml(p.item_name).replace(/'/g,"\\'")}')">
+    <div><b>${escHtml(p.item_name)}</b><div style="font-size:10.5px;color:#64748b;">🏭 ${escHtml(p.company_name || 'عام / إكسسوار')} • جرد: ${fmtInt(p.stock_qty || 0)}</div></div>
+    <span>نت: ${fmtInt(p.net_price || 0)}</span>
+  </div>`).join("");
+  box.style.display = "block";
+}
+
+function pickPiSuggestedItem(itemName) {
+  const box = document.getElementById("piSuggestBox");
+  if (box) box.style.display = "none";
+  if (!activePiSuggestInput) return;
+  activePiSuggestInput.value = itemName;
+  onPiItemChange(activePiSuggestInput);
+  const tr = activePiSuggestInput.closest("tr");
+  tr?.querySelector(".pi-qty")?.focus();
+}
+
+// Always auto-fill Company, Last Cost, Net, Public & Expiry when matching existing product!
+onPiItemChange = function(inp) {
+  const tr = inp.closest("tr");
+  if (!tr) return;
+  const p = (db.products || []).find(x => normAr(x.item_name) === normAr(inp.value));
+  if (p) {
+    tr.querySelector(".pi-comp").value = p.company_name || "عام / إكسسوار";
+    if (!Number(tr.querySelector(".pi-price").value) && Number(p.cost_price || 0) > 0) {
+      const curr = document.getElementById("piCurrSel")?.value || "SYP";
+      const rate = Math.max(1, Number(document.getElementById("piUsdRate")?.value || db.settings?.usd_rate || 150));
+      tr.querySelector(".pi-price").value = (curr === "USD") ? +(Number(p.cost_price) / rate).toFixed(2) : Number(p.cost_price);
+    }
+    tr.querySelector(".pi-net").value = Number(p.net_price || 0);
+    tr.querySelector(".pi-pub").value = Number(p.public_price || 0);
+    if (p.expiry_date && tr.querySelector(".pi-exp")) tr.querySelector(".pi-exp").value = String(p.expiry_date).slice(0, 7);
+  } else if (!tr.querySelector(".pi-comp").value.trim()) {
+    tr.querySelector(".pi-comp").value = "عام / إكسسوار";
+  }
+  recalcPurchaseInvTotals();
+};
+
+document.addEventListener("input", (e) => {
+  if (e.target && e.target.classList && e.target.classList.contains("pi-item")) {
+    showPiItemSuggestions(e.target);
+    // Live match company as soon as exact name matches
+    const p = (db.products || []).find(x => normAr(x.item_name) === normAr(e.target.value));
+    if (p) onPiItemChange(e.target);
+  }
+});
+document.addEventListener("focusin", (e) => {
+  if (e.target && e.target.classList && e.target.classList.contains("pi-item")) {
+    showPiItemSuggestions(e.target);
+  }
+});
+document.addEventListener("click", (e) => {
+  const box = document.getElementById("piSuggestBox");
+  if (box && !e.target.closest("#piSuggestBox") && !e.target.classList.contains("pi-item")) {
+    box.style.display = "none";
+  }
+});
+
+// ---------- F. Fix Newly Added Pharmacy Immediately Appearing in Clients Table (No Re-Login Needed!) ----------
+savePharmacyForm = async function(isNew) {
+  const name = document.getElementById("pName").value.trim();
+  if (!name) { alert("أدخل اسم الصيدلية"); return; }
+  const regVal = document.getElementById("pReg").value.trim() || "غير محدد";
+  const blkFilter = document.getElementById("blockFilterCombo")?.value || "الكل";
+  const mk = (getViewPeriodFilter().mode === "MONTH"
+    ? getViewPeriodFilter().key
+    : (normalizeMonthKey(db.settings.active_month) || `${new Date().getFullYear()}-${pad2(new Date().getMonth() + 1)}`));
+
+  const payload = {
+    action: "admin_save_pharmacy",
+    pharmacy_name: name,
+    region_name: regVal,
+    block_name: (blkFilter !== "الكل") ? blkFilter : "",
+    address: document.getElementById("pAddr").value.trim(),
+    notes: document.getElementById("pNotes").value.trim(),
+    rep_name: (activeRepFilter === "الكل") ? "غير موزع" : activeRepFilter,
+    month_key: mk
+  };
+  if (!isNew) {
+    if (!selectedPharmId) { alert("حدد صيدلية من الجدول أولاً للتحديث"); return; }
+    payload.id = selectedPharmId;
+  }
+  showToast(isNew ? "⏳ جاري إضافة الصيدلية للسحابة..." : "⏳ جاري تحديث الصيدلية...");
+  const res = await apiPost(payload);
+  if (res.ok) {
+    if (isNew) {
+      // Clear restrictive sub-filters so the newly added pharmacy is 100% visible immediately in the table below!
+      if (document.getElementById("blockFilterCombo")) document.getElementById("blockFilterCombo").value = "الكل";
+      if (document.getElementById("repRegionsCombo")) document.getElementById("repRegionsCombo").value = "الكل";
+      if (document.getElementById("activeStatusFilter")) document.getElementById("activeStatusFilter").value = "all";
+      if (document.getElementById("searchBox")) document.getElementById("searchBox").value = "";
+      selectedPharmId = res.id || null;
+      document.getElementById("pName").value = "";
+      document.getElementById("pAddr").value = "";
+      document.getElementById("pNotes").value = "";
+    }
+    await loadAllData(true);
+    showToast(isNew ? `✅ تمت إضافة [${name}] وظهرت فوراً في الجدول!` : "✅ تم تحديث الصيدلية بنجاح!");
+  } else {
+    alert("تعذر الحفظ: " + (res.message || "خطأ غير معروف"));
+  }
+};
+
+// Trigger Windows printer discovery on startup
+setTimeout(requestDesktopPrintersList, 700);
+
+
+// ==================== V45 Final Engine: 5-Stage Order Lifecycle (موافقة -> تحضير -> توصيل -> تسليم) ====================
+function getOrderStageMetaAdmin(o) {
+  let st = String(o.order_status || "").trim().toLowerCase();
+  const dist = String(o.distributor_name || "").trim() || ((String(o.notes || "").match(/\[موزع:\s*([^\]]+)\]/) || [])[1] || "").trim();
+  if (!st) {
+    if (dist) st = "delivering";
+    else if (o.is_printed === true || String(o.is_printed).toLowerCase() === "true") st = "preparing";
+    else st = "pending";
+  }
+  const map = {
+    pending:    { code: "pending",    cls: "osp-pending",    label: "⏳ بانتظار الموافقة" },
+    approved:   { code: "approved",   cls: "osp-approved",   label: "✅ تمت الموافقة" },
+    preparing:  { code: "preparing",  cls: "osp-preparing",  label: "📦 جاري التحضير" },
+    delivering: { code: "delivering", cls: "osp-delivering", label: "🚚 جاري التوصيل" + (dist ? ` (${dist})` : "") },
+    delivered:  { code: "delivered",  cls: "osp-delivered",  label: "🎉 تم التسليم" }
+  };
+  return map[st] || map.pending;
+}
+
+async function setOrderStatusAdmin(orderId, status, distributorName = "") {
+  const o = (db.orders || []).find(x => String(x.order_id) === String(orderId));
+  const lbls = {
+    approved: "✅ تمت الموافقة على الطلبية (تظهر فوراً عند الصيدلي)",
+    preparing: "📦 تم تحويل الطلبية إلى جاري التحضير",
+    delivering: "🚚 تم تسليم الطلبية للموزّع (تظهر للصيدلي: جاري التوصيل)",
+    delivered: "🎉 تم توثيق تسليم الطلبية بنجاح"
+  };
+  showToast("⏳ جاري تحديث حالة الطلبية في السحابة...");
+  const res = await apiPost({
+    action: "admin_set_order_status",
+    order_id: orderId,
+    status: status,
+    distributor_name: distributorName
+  });
+  if (res.ok) {
+    if (o) {
+      o.order_status = status;
+      if (status === "preparing" || status === "delivering" || status === "delivered") o.is_printed = true;
+      if (distributorName) {
+        o.distributor_name = distributorName;
+        const cleanN = String(o.notes || "").replace(/\[موزع:[^\]]*\]\s*/g, "").trim();
+        o.notes = `[موزع: ${distributorName}]` + (cleanN ? " " + cleanN : "");
+      }
+    }
+    renderOrdersTable();
+    if (typeof renderDistDispatchTable === "function") renderDistDispatchTable();
+    showToast(lbls[status] || "✅ تم تحديث حالة الطلبية");
+  } else {
+    alert("تعذر تحديث الحالة: " + (res.message || "تأكد من تحديث السيرفر إلى V29"));
+  }
+}
+
+function openQuickDistAssignModal(orderId) {
+  const o = (db.orders || []).find(x => String(x.order_id) === String(orderId));
+  if (!o) return;
+  document.getElementById("qdaOrderId").value = o.order_id;
+  document.getElementById("qdaOrderInfo").textContent = `طلبية #${fmtInt(o.order_id)} — ${o.pharmacy_name} (${o.region_name || ''}) — القيمة: ${fmtInt(calcOrderTotal(o))} ل.س`;
+  const dists = db.distributors || [];
+  const sel = document.getElementById("qdaDistSel");
+  sel.innerHTML = (dists.length > 0 ? "" : `<option value="">— لا يوجد موزعون مسجلون (اكتب الاسم أدناه) —</option>`) +
+    dists.map(d => `<option value="${escHtml(d.name)}">${escHtml(d.name)} (${escHtml(d.vehicle_type || 'موزع')})</option>`).join("");
+  document.getElementById("qdaDistManual").value = "";
+  openModal("quickDistAssignModal");
+}
+
+async function confirmQuickDistAssign() {
+  const ordId = document.getElementById("qdaOrderId").value;
+  const dist = (document.getElementById("qdaDistManual").value || "").trim() || (document.getElementById("qdaDistSel").value || "").trim();
+  if (!dist) { alert("اختر أو اكتب اسم الموزّع أولاً"); return; }
+  closeModal("quickDistAssignModal");
+  await setOrderStatusAdmin(ordId, "delivering", dist);
+}
+
+renderOrdersTable = function() {
+  const ords = getFilteredOrders();
+  const cntEl = document.getElementById("ordersModalCountLbl");
+  if (cntEl) cntEl.textContent = fmtInt(ords.length);
+  document.getElementById("ordersTbody").innerHTML = ords.length > 0
+    ? ords.map(o => {
+        const meta = getOrderStageMetaAdmin(o);
+        const tot = calcOrderTotal(o);
+        const approveBtn = (meta.code === "pending")
+          ? `<button class="btn btn-green" style="padding:3px 7px;font-size:11px;" title="موافقة على الطلبية وإشعار الصيدلاني" onclick="setOrderStatusAdmin('${o.order_id}','approved')">✅ موافقة</button>`
+          : "";
+        const distBtn = (meta.code !== "delivered")
+          ? `<button class="btn btn-amber" style="padding:3px 7px;font-size:11px;" title="تسليم للموزع (يظهر للصيدلاني: جاري التوصيل)" onclick="openQuickDistAssignModal('${o.order_id}')">🚚 للموزع</button>`
+          : "";
+        const doneBtn = (meta.code === "delivering")
+          ? `<button class="btn btn-blue" style="padding:3px 7px;font-size:11px;" title="توثيق إتمام التسليم" onclick="setOrderStatusAdmin('${o.order_id}','delivered')">🎉 سُلّمت</button>`
+          : "";
+        return `<tr>
+          <td style="font-weight:900;color:#0284c7;">#${fmtInt(o.order_id || 0)}</td>
+          <td style="direction:ltr;font-size:11px;">${escHtml(o.created_at || '')}</td>
+          <td><b>${escHtml(o.rep_name)}</b></td>
+          <td><b>${escHtml(o.pharmacy_name)}</b><div style="font-size:11px;color:#64748b;">${escHtml(o.region_name)}</div></td>
+          <td style="white-space:pre-wrap;font-size:11.5px;">${escHtml(o.items_text)}${o.notes ? `<div style="color:#b45309;margin-top:2px;">ملاحظة: ${escHtml(o.notes)}</div>` : ''}</td>
+          <td style="font-weight:900;color:#059669;white-space:nowrap;">${fmtInt(tot)}</td>
+          <td style="text-align:center;"><span class="ord-st-pill ${meta.cls}">${escHtml(meta.label)}</span></td>
+          <td>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+              ${approveBtn}
+              <button class="btn btn-indigo" style="padding:3px 7px;font-size:11px;" title="طباعة A5 وتغيير الحالة إلى جاري التحضير" onclick="printOrderInvoice('${o.order_id}', 'A5')">🖨️ A5</button>
+              <button class="btn btn-teal" style="padding:3px 7px;font-size:11px;" title="طباعة كاشير وتغيير الحالة إلى جاري التحضير" onclick="printOrderInvoice('${o.order_id}', 'CASHIER')">🧾 كاشير</button>
+              ${distBtn}
+              ${doneBtn}
+              <button class="btn btn-soft" style="padding:3px 7px;font-size:11px;" title="فتح وتعديل في شاشة فاتورة المبيع" onclick="convertOrderToSaleInvoice('${o.order_id}')">⚡ فاتورة</button>
+            </div>
+          </td>
+          <td><button class="btn btn-red" style="padding:3px 7px;font-size:11px;" onclick="deleteOrder('${o.order_id}')">حذف</button></td>
+        </tr>`;
+      }).join("")
+    : `<tr><td colspan="9" style="text-align:center;color:#64748b;padding:14px;">لا توجد طلبيات مطابقة لهذه الفترة أو البحث.</td></tr>`;
+};
+
+// Upgrade executeInvoicePreviewPrint to immediately reflect 'preparing' locally too
+const _origExecPvPrintV45 = executeInvoicePreviewPrint;
+executeInvoicePreviewPrint = async function() {
+  const o = (db.orders || []).find(x => String(x.order_id) === String(pvCurrentOrderId));
+  if (o && o.order_status !== "delivering" && o.order_status !== "delivered") {
+    o.order_status = "preparing";
+  }
+  await _origExecPvPrintV45();
+};
+
+// Upgrade printSaleInvoiceBySettings to also mark order printed -> preparing on cloud!
+const _origPrintSaleSetV45 = printSaleInvoiceBySettings;
+printSaleInvoiceBySettings = function(orderId, prevBalOpt = null) {
+  _origPrintSaleSetV45(orderId, prevBalOpt);
+  const o = (db.orders || []).find(x => String(x.order_id) === String(orderId));
+  if (o) {
+    o.is_printed = true;
+    if (o.order_status !== "delivering" && o.order_status !== "delivered") o.order_status = "preparing";
+    apiPost({ action: "admin_mark_order_printed", order_id: o.order_id }).catch(() => {});
+  }
+};
+
+// Upgrade assignCheckedInvoicesToDistributor to use fast atomic bulk admin_set_order_status -> delivering!
+assignCheckedInvoicesToDistributor = async function() {
+  const distName = (document.getElementById("ddDistSel")?.value || "").trim();
+  if (!distName) { alert("اختر الموزع أولاً"); return; }
+  if (ddCheckedOrderIds.size === 0) { alert("حدد فاتورة واحدة أو أكثر لإسنادها للموزع"); return; }
+  const ids = [...ddCheckedOrderIds];
+  showToast(`⏳ جاري إسناد ${fmtInt(ids.length)} فاتورة للموزع [${distName}] وتحديث حالتها إلى (جاري التوصيل)...`);
+  const res = await apiPost({
+    action: "admin_set_order_status",
+    order_ids: ids,
+    status: "delivering",
+    distributor_name: distName
+  });
+  if (res.ok) {
+    ids.forEach(id => {
+      const o = (db.orders || []).find(x => String(x.order_id) === String(id));
+      if (o) {
+        o.order_status = "delivering";
+        o.distributor_name = distName;
+        o.is_printed = true;
+        const cleanN = String(o.notes || "").replace(/\[موزع:[^\]]*\]\s*/g, "").trim();
+        o.notes = `[موزع: ${distName}]` + (cleanN ? " " + cleanN : "");
+      }
+    });
+    showToast(`✅ تم تسليم ${fmtInt(res.updated || ids.length)} فاتورة للموزع [${distName}] — يظهر الآن للصيادلة: جاري التوصيل!`);
+    renderDistDispatchTable();
+    renderOrdersTable();
+  } else {
+    alert("تعذر الإسناد: " + (res.message || "تأكد من تحديث السيرفر إلى V29"));
+  }
+};
+
+// Upgrade convertOrderToSaleInvoice to open in EDIT mode on that exact order (no duplicate billing!)
+convertOrderToSaleInvoice = function(orderId) {
+  const o = (db.orders || []).find(x => String(x.order_id) === String(orderId));
+  if (!o) return;
+  closeModal("ordersModal");
+  switchMainScreen("sale_inv");
+  if (typeof loadOldSaleInvoiceToEdit === "function") {
+    loadOldSaleInvoiceToEdit(o.order_id);
+  } else {
+    currentSiSavedId = Number(o.order_id);
+    currentSiDirty = false;
+    document.getElementById("siPharmInp").value = o.pharmacy_name || "";
+    const repSel = document.getElementById("siRepSel");
+    if ([...repSel.options].some(opt => opt.value === o.rep_name)) repSel.value = o.rep_name;
+    document.getElementById("siNotes").value = o.notes || "";
+    document.getElementById("siLinesTbody").innerHTML = "";
+    parseOrderLines(o).forEach(ln => addSaleInvRow(1, ln));
+    recalcSaleInvTotals();
+    if (typeof updateSiButtonsState === "function") updateSiButtonsState();
+  }
+  showToast(`تم فتح الطلبية #${o.order_id} في شاشة فاتورة المبيع للمراجعة أو الطباعة!`);
 };
 
 </script>

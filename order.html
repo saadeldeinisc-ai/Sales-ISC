@@ -2,10 +2,18 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="بوابة الصيدلي">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b1120">
+<link rel="manifest" href="./manifest-order.json">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <title>بوابة الصيدلي للطلبات المباشرة — ISC Pro</title>
 <style>
   :root {
@@ -327,6 +335,110 @@
   }
   .tab-pane { display: none; }
   .tab-pane.active { display: block; }
+
+  .live-sync-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(16,185,129,0.22); border: 1px solid rgba(52,211,153,0.5);
+    color: #a7f3d0; font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 99px;
+    margin-right: 5px;
+  }
+  .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; display: inline-block; animation: pulseDot 1.8s infinite; }
+  @keyframes pulseDot { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.4; transform:scale(0.8); } }
+
+  .force-update-overlay {
+    display: none; position: fixed; inset: 0; z-index: 9999;
+    background: linear-gradient(145deg, #0b1120 0%, #172554 100%);
+    color: #fff; align-items: center; justify-content: center; padding: 18px;
+  }
+  .force-update-overlay.open { display: flex; }
+  .fu-card {
+    width: 100%; max-width: 420px; background: #131c31;
+    border: 2px solid #d4af37; border-radius: 20px; padding: 22px 18px;
+    text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+  }
+  .fu-notes {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 12px; padding: 12px; text-align: right; font-size: 13px;
+    line-height: 1.8; white-space: pre-wrap; margin: 12px 0 16px 0; color: #e2e8f0;
+    max-height: 220px; overflow-y: auto;
+  }
+  .flash-offer-card {
+    border: 2.5px solid #d4af37 !important;
+    background: linear-gradient(180deg, var(--card) 0%, var(--card-2) 100%) !important;
+  }
+  @media print {
+    body > *:not(#loyaltyInAppPrintArea) { display: none !important; }
+    #loyaltyInAppPrintArea { display: block !important; position: static !important; width: 100% !important; }
+  }
+
+
+  /* === V6: نظام اختيار العرض مع مضاعف العدد + تعطيل العدد الحر + زر الإضافة والتعديل والحذف الصريح === */
+  .offer-box-v6 {
+    background: var(--card-2); border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 6px; margin-top: 4px;
+  }
+  .offer-row-v6 {
+    display: flex; align-items: center; justify-content: space-between; gap: 5px;
+    padding: 4px 6px; border-radius: 8px; border: 1.5px solid #f59e0b;
+    background: #fffbeb; color: #92400e; margin-bottom: 4px; cursor: pointer;
+    font-size: 11px; font-weight: 900;
+  }
+  .offer-row-v6:last-child { margin-bottom: 0; }
+  .offer-row-v6.exc { border-color: #dc2626; background: #fef2f2; color: #b91c1c; }
+  .offer-row-v6.selected { background: #059669; border-color: #059669; color: #fff; }
+  .offer-mult-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 5px;
+    background: #ecfdf5; border: 1.5px solid #10b981; border-radius: 9px;
+    padding: 4px 6px; margin-top: 4px; color: #065f46; font-size: 11px; font-weight: 900;
+  }
+  [data-mode="dark"] .offer-mult-bar { background: #064e3b; color: #d1fae5; }
+  .mult-ctrl { display: inline-flex; align-items: center; gap: 3px; }
+  .mult-btn {
+    width: 26px; height: 26px; border: none; border-radius: 7px;
+    background: #059669; color: #fff; font-weight: 900; font-size: 14px; cursor: pointer;
+  }
+  .mult-inp {
+    width: 36px; text-align: center; border: 1px solid #10b981; border-radius: 6px;
+    font-weight: 900; font-size: 12.5px; padding: 2px; background: #fff; color: #0f172a;
+  }
+  .qty-bar.disabled-by-offer { opacity: 0.42; pointer-events: none; filter: grayscale(0.7); }
+  .card-action-row { display: flex; gap: 5px; margin-top: 6px; }
+  .btn-add-cart {
+    flex: 1; border: none; border-radius: 10px; padding: 8px 8px; font-family: inherit;
+    font-size: 12px; font-weight: 900; cursor: pointer; color: #fff;
+    background: linear-gradient(135deg, #0284c7, #0369a1);
+  }
+  .btn-add-cart.added { background: linear-gradient(135deg, #059669, #047857); }
+  .btn-add-cart.dirty { background: linear-gradient(135deg, #d97706, #b45309); }
+  .btn-trash-cart {
+    width: 38px; border: none; border-radius: 10px; background: #dc2626; color: #fff;
+    font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+
+
+  /* === V7: شريط تتبع مراحل الطلبية (موافقة -> تحضير -> توصيل -> تسليم) === */
+  .ord-status-banner {
+    display: flex; align-items: center; gap: 7px; padding: 7px 10px;
+    border-radius: 10px; font-size: 12px; font-weight: 900; margin: 7px 0;
+    line-height: 1.45;
+  }
+  .ord-st-pending { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+  .ord-st-approved { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+  .ord-st-preparing { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; }
+  .ord-st-delivering { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .ord-st-delivered { background: #059669; color: #ffffff; border: 1px solid #047857; }
+  .ord-stepper {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 6px 0 8px 0;
+  }
+  .ord-step {
+    text-align: center; font-size: 10px; font-weight: 800; padding: 4px 2px;
+    border-radius: 7px; background: var(--card-2); color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .ord-step.done { background: #dcfce7; color: #166534; border-color: #86efac; }
+  .ord-step.active { background: #0284c7; color: #fff; border-color: #0284c7; box-shadow: 0 2px 6px rgba(2,132,199,0.28); }
+  [data-mode="dark"] .ord-step.done { background: #064e3b; color: #a7f3d0; border-color: #059669; }
+
 </style>
 </head>
 <body>
@@ -337,7 +449,7 @@
       <div class="hd-logo" id="hdLogoBox">ISC</div>
       <div style="min-width:0;">
         <div class="hd-title" id="hdWhName">بوابة الصيدلي للطلبات</div>
-        <div class="hd-sub" id="hdPharmLbl">جاري التحميل...</div>
+        <div class="hd-sub"><span id="hdPharmLbl">جاري التحميل...</span><span class="live-sync-pill" id="liveSyncPill"><span class="live-dot"></span>مباشر</span></div>
       </div>
     </div>
     <div class="hd-btns">
@@ -451,8 +563,20 @@
 <!-- Profile Modal -->
 <div class="modal-bg" id="profileModal">
   <div class="modal-card">
-    <h3 style="margin:0 0 12px 0;font-size:16px;">🏥 بيانات الصيدلية للدخول والطلب</h3>
-    <input id="profName" class="inp-field" placeholder="اسم الصيدلية (مثال: صيدلية الشفاء)">
+    <h3 style="margin:0 0 12px 0;font-size:16px;">🏥 بيانات المنشأة / الصيدلية للدخول والطلب</h3>
+    <div style="display:grid;grid-template-columns:130px 1fr;gap:7px;margin-bottom:9px;">
+      <select id="profType" class="inp-field" style="margin:0;font-weight:900;">
+        <option value="صيدلية">🏥 صيدلية</option>
+        <option value="مركز">🏢 مركز</option>
+        <option value="مركز تجميل">✨ مركز تجميل</option>
+        <option value="محل تجاري">🛍️ محل تجاري</option>
+        <option value="سوبر ماركت">🛒 سوبر ماركت</option>
+        <option value="مول">🏬 مول</option>
+        <option value="عيادة">🩺 عيادة</option>
+        <option value="مستودع">🏭 مستودع</option>
+      </select>
+      <input id="profName" class="inp-field" style="margin:0;" placeholder="الاسم فقط (مثال: الشفاء)">
+    </div>
     <input id="profRegion" class="inp-field" placeholder="المنطقة (مثال: المزة / قدسيا)">
     <input id="profAddress" class="inp-field" placeholder="العنوان التفصيلي">
     <input id="profPhone" class="inp-field" dir="ltr" style="text-align:right;" placeholder="رقم الموبايل / واتساب (09xxxxxxxx)">
@@ -490,6 +614,56 @@
     <div id="notifsListWrap"></div>
   </div>
 </div>
+
+
+<!-- شاشة التحديث الإجباري / الاختياري للأندرويد والويب -->
+<div class="force-update-overlay" id="forceUpdateOverlay">
+  <div class="fu-card">
+    <div style="font-size:44px;margin-bottom:6px;">🚀</div>
+    <h2 style="margin:0 0 6px 0;font-size:19px;color:#fde047;" id="fuTitle">يتوفر تحديث جديد للتطبيق!</h2>
+    <div style="font-size:12.5px;color:#93c5fd;font-weight:800;" id="fuVerLbl">الإصدار الحالي: 7.0 → الإصدار الجديد: 7.1</div>
+    <div class="fu-notes" id="fuNotesBox"></div>
+    <a id="fuApkLink" href="#" target="_blank" class="btn btn-green" style="display:none;width:100%;text-decoration:none;text-align:center;margin-bottom:8px;padding:13px;">⬇️ تحميل وتثبيت التحديث الجديد (APK)</a>
+    <button class="btn btn-amber" style="width:100%;padding:12px;margin-bottom:8px;" onclick="forceCacheReloadNow()">🔄 تحديث التطبيق الآن (تحديث مباشر)</button>
+    <button class="btn btn-soft" id="fuSkipBtn" style="display:none;width:100%;padding:9px;" onclick="document.getElementById('forceUpdateOverlay').classList.remove('open')">تخطي الآن</button>
+  </div>
+</div>
+
+<!-- نافذة التنبيه الفوري بالعروض والاستثناءات الجديدة -->
+<div class="modal-bg" id="flashOfferModal" onclick="if(event.target===this)dismissFlashOffer()">
+  <div class="modal-card flash-offer-card" style="text-align:center;">
+    <div style="font-size:40px;margin-bottom:4px;">🔥</div>
+    <div style="font-size:11px;font-weight:900;color:#dc2626;letter-spacing:0.3px;">عرض واستثناء جديد من المستودع</div>
+    <h3 id="foTitle" style="margin:6px 0 8px 0;font-size:17px;"></h3>
+    <div id="foBody" style="font-size:13px;line-height:1.75;background:var(--card-2);border:1px solid var(--border);border-radius:12px;padding:11px;margin-bottom:12px;text-align:right;white-space:pre-wrap;"></div>
+    <div id="foCodeArea" style="display:none;margin-bottom:12px;">
+      <div style="font-size:11.5px;color:var(--muted);margin-bottom:4px;">رمز الحسم الخاص بك:</div>
+      <div id="foCodeVal" style="display:inline-block;font-family:Consolas,monospace;font-size:18px;font-weight:900;padding:5px 16px;border:2px dashed #d4af37;border-radius:10px;direction:ltr;background:#fef9c3;color:#0b1120;"></div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button id="foApplyBtn" class="btn btn-green" style="flex:1;display:none;" onclick="applyFlashOfferCode()">✨ انسخ وطبّق الكود بالسلة</button>
+      <button id="foBrowseBtn" class="btn btn-amber" style="flex:1;" onclick="dismissFlashOffer();switchTab('offers')">🔥 عرض العروض</button>
+    </div>
+    <button class="btn btn-soft" style="width:100%;margin-top:8px;padding:8px;" onclick="dismissFlashOffer()">حسناً، تم الاطلاع</button>
+  </div>
+</div>
+
+<!-- نافذة معاينة وحفظ بطاقة الولاء داخل التطبيق (متوافقة 100% مع WebView APK بدون حظر Popups) -->
+<div class="modal-bg" id="loyaltyExportModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal-card" style="max-width:520px;text-align:center;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;font-size:15.5px;">🏅 بطاقة الولاء المختومة جاهزة للحفظ</h3>
+      <button class="btn btn-soft" style="padding:5px 10px;font-size:11.5px;" onclick="document.getElementById('loyaltyExportModal').classList.remove('open')">إغلاق</button>
+    </div>
+    <canvas id="loyaltyCardCanvas" width="960" height="620" style="width:100%;height:auto;border-radius:12px;border:1.5px solid #d4af37;box-shadow:0 8px 24px rgba(0,0,0,0.18);margin-bottom:10px;"></canvas>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+      <button class="btn btn-green" onclick="saveLoyaltyCanvasPng()">🖼️ حفظ البطاقة كصورة لهاتفك</button>
+      <button class="btn btn-dark" onclick="printLoyaltyInApp()">🖨️ طباعة / حفظ PDF</button>
+    </div>
+    <button class="btn btn-amber" style="width:100%;" onclick="sendLoyaltyClaimWhatsApp()">📲 إرسال رقم البطاقة للمستودع عبر واتساب</button>
+  </div>
+</div>
+<div id="loyaltyInAppPrintArea" style="display:none;"></div>
 
 <div class="toast" id="toast"></div>
 
@@ -1270,6 +1444,676 @@ function switchTab(t) {
 initTheme();
 if (profile.pharmacy_name) loadCatalog(false);
 else openProfileModal();
+
+// ==================== V5 Live-APK Engine: Zero-Cache Updates + Auto Live Sync + Flash Offer Popup + WebView-Safe Loyalty Export ====================
+const APP_VERSION = "7.0";
+let pendingFlashOfferNotif = null;
+
+function compareSemVer(a, b) {
+  const pa = String(a || "0").replace(/[^\d.]/g, "").split(".").map(Number);
+  const pb = String(b || "0").replace(/[^\d.]/g, "").split(".").map(Number);
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i++) {
+    const x = pa[i] || 0, y = pb[i] || 0;
+    if (x > y) return 1;
+    if (x < y) return -1;
+  }
+  return 0;
+}
+
+function forceCacheReloadNow() {
+  try {
+    const targetVer = (catalog.app_update && catalog.app_update.pharm_ver) ? catalog.app_update.pharm_ver : String(Date.now());
+    const base = window.location.href.split("?")[0].split("#")[0];
+    window.location.replace(base + "?v=" + encodeURIComponent(targetVer) + "&t=" + Date.now());
+  } catch (e) {
+    window.location.reload(true);
+  }
+}
+
+function checkAppUpdateStatus() {
+  const u = catalog.app_update;
+  if (!u || !u.pharm_ver) return;
+  if (compareSemVer(u.pharm_ver, APP_VERSION) > 0) {
+    const isForce = Boolean(u.pharm_force);
+    const seenOptKey = "ISC_PHARM_SEEN_OPT_UPD_" + u.pharm_ver;
+    if (!isForce && sessionStorage.getItem(seenOptKey) === "1") return;
+    if (!isForce) sessionStorage.setItem(seenOptKey, "1");
+
+    document.getElementById("fuTitle").textContent = isForce ? "⚠️ تحديث إجباري مطلوب لمتابعة العمل" : "🚀 يتوفر إصدار جديد من التطبيق";
+    document.getElementById("fuVerLbl").textContent = `إصدارك الحالي: ${APP_VERSION} ← الإصدار الجديد: ${u.pharm_ver}`;
+    document.getElementById("fuNotesBox").textContent = u.pharm_notes || "تحسينات جديدة وعروض محدثة للصيادلة.";
+
+    const apkBtn = document.getElementById("fuApkLink");
+    if (u.pharm_apk_url && String(u.pharm_apk_url).trim().startsWith("http")) {
+      apkBtn.href = String(u.pharm_apk_url).trim();
+      apkBtn.style.display = "block";
+    } else {
+      apkBtn.style.display = "none";
+    }
+    document.getElementById("fuSkipBtn").style.display = isForce ? "none" : "block";
+    document.getElementById("forceUpdateOverlay").classList.add("open");
+  }
+}
+
+function checkAndShowFlashOfferPopup() {
+  const ns = catalog.notifications || [];
+  if (ns.length === 0) return;
+  const latestUnread = ns.find(n => !seenNotifs.includes(String(n.notif_id)));
+  if (!latestUnread) return;
+  pendingFlashOfferNotif = latestUnread;
+  document.getElementById("foTitle").textContent = latestUnread.title || "عرض خاص جديد!";
+  document.getElementById("foBody").textContent = latestUnread.body || "";
+  const codeArea = document.getElementById("foCodeArea");
+  const applyBtn = document.getElementById("foApplyBtn");
+  if (latestUnread.promo_code) {
+    document.getElementById("foCodeVal").textContent = latestUnread.promo_code;
+    codeArea.style.display = "block";
+    applyBtn.style.display = "block";
+  } else {
+    codeArea.style.display = "none";
+    applyBtn.style.display = "none";
+  }
+  document.getElementById("flashOfferModal").classList.add("open");
+}
+
+function dismissFlashOffer() {
+  if (pendingFlashOfferNotif) {
+    const idStr = String(pendingFlashOfferNotif.notif_id);
+    if (!seenNotifs.includes(idStr)) {
+      seenNotifs.push(idStr);
+      localStorage.setItem("ISC_PHARM_SEEN_NOTIFS", JSON.stringify(seenNotifs));
+    }
+    pendingFlashOfferNotif = null;
+    renderNotificationsBadge();
+  }
+  document.getElementById("flashOfferModal").classList.remove("open");
+}
+
+function applyFlashOfferCode() {
+  const code = pendingFlashOfferNotif ? pendingFlashOfferNotif.promo_code : "";
+  dismissFlashOffer();
+  if (code) copyAndApplyPromo(code);
+}
+
+// Wrap renderAll to trigger update check + instant offer popup
+const _origRenderAllOrdV5 = renderAll;
+renderAll = function() {
+  _origRenderAllOrdV5();
+  const pill = document.getElementById("liveSyncPill");
+  if (pill) {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    pill.innerHTML = `<span class="live-dot"></span>محدث ${hh}:${mm}`;
+  }
+  checkAppUpdateStatus();
+  if (!document.getElementById("forceUpdateOverlay")?.classList.contains("open")) {
+    checkAndShowFlashOfferPopup();
+  }
+};
+
+// Auto-refresh silently when pharmacist returns to APK from background & every 3 minutes
+let lastAutoSyncMs = Date.now();
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && profile.pharmacy_name && (Date.now() - lastAutoSyncMs > 25000)) {
+    lastAutoSyncMs = Date.now();
+    loadCatalog(false);
+  }
+});
+setInterval(() => {
+  if (document.visibilityState === "visible" && profile.pharmacy_name) {
+    lastAutoSyncMs = Date.now();
+    loadCatalog(false);
+  }
+}, 180000);
+
+// WebView-Safe Loyalty Card Export (Draws crisp PNG card onto Canvas + In-App Print without blocked popups!)
+function drawLoyaltyCardOnCanvas() {
+  const cv = document.getElementById("loyaltyCardCanvas");
+  const card = catalog.loyalty_card;
+  const cfg = catalog.loyalty_config || {};
+  if (!cv || !card) return;
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+
+  // Navy luxury gradient background
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, "#0b1120");
+  bg.addColorStop(0.55, "#172554");
+  bg.addColorStop(1, "#0f172a");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Gold double frame
+  ctx.strokeStyle = "#d4af37";
+  ctx.lineWidth = 8;
+  ctx.strokeRect(16, 16, W - 32, H - 32);
+  ctx.strokeStyle = "rgba(56,189,248,0.45)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(28, 28, W - 56, H - 56);
+
+  // Header
+  ctx.direction = "rtl";
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#fde047";
+  ctx.font = "bold 30px Segoe UI, Tahoma, Arial";
+  ctx.fillText(catalog.warehouse_name || "شركة ISC التجارية", W - 52, 78);
+  ctx.fillStyle = "#93c5fd";
+  ctx.font = "bold 21px Segoe UI, Tahoma, Arial";
+  ctx.fillText("🏅 " + (cfg.program_name || "بطاقة الولاء والشراكة الموثوقة"), W - 52, 114);
+
+  // Pharmacy details bar
+  ctx.fillStyle = "rgba(255,255,255,0.08)";
+  ctx.fillRect(48, 134, W - 96, 74);
+  ctx.strokeStyle = "rgba(212,175,55,0.45)";
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(48, 134, W - 96, 74);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 22px Segoe UI, Tahoma, Arial";
+  ctx.fillText("الصيدلية: " + (profile.pharmacy_name || ""), W - 66, 168);
+  ctx.fillStyle = "#cbd5e1";
+  ctx.font = "bold 18px Segoe UI, Tahoma, Arial";
+  ctx.fillText("المنطقة: " + (profile.region_name || "—") + "   |   المشتريات: " + fmtInt(card.total_value || 0) + " ل.س جديدة", W - 66, 198);
+
+  // Electronic Stamp Circles
+  const reqOrd = Math.max(1, Number(cfg.required_orders || 5));
+  const stamps = card.stamps || [];
+  const perRow = Math.min(reqOrd, 6);
+  const gap = Math.min(142, (W - 140) / perRow);
+  const startX = (W / 2) + ((perRow - 1) * gap) / 2;
+  const cy = 310;
+
+  const drawSealContent = (logoImg) => {
+    for (let i = 0; i < reqOrd; i++) {
+      const col = i % perRow;
+      const row = Math.floor(i / perRow);
+      const cx = startX - col * gap;
+      const y = cy + row * 116;
+      const st = stamps[i];
+
+      ctx.beginPath();
+      ctx.arc(cx, y, 48, 0, Math.PI * 2);
+      ctx.fillStyle = st ? "#fef9c3" : "rgba(255,255,255,0.06)";
+      ctx.fill();
+      ctx.lineWidth = st ? 4 : 2;
+      ctx.strokeStyle = st ? "#d4af37" : "rgba(212,175,55,0.4)";
+      ctx.stroke();
+
+      if (st) {
+        if (logoImg) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, y - 8, 26, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(logoImg, cx - 26, y - 34, 52, 52);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = "#0b1120";
+          ctx.textAlign = "center";
+          ctx.font = "bold 20px Segoe UI, Arial";
+          ctx.fillText("ISC ✓", cx, y - 2);
+        }
+        ctx.fillStyle = "#0f172a";
+        ctx.textAlign = "center";
+        ctx.font = "bold 12px Consolas, Arial";
+        ctx.fillText(String(st.date || "").slice(5, 10), cx, y + 32);
+      } else {
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        ctx.textAlign = "center";
+        ctx.font = "bold 22px Segoe UI, Arial";
+        ctx.fillText(String(i + 1), cx, y + 8);
+      }
+    }
+  };
+
+  // Claim code golden box
+  ctx.fillStyle = "#fde047";
+  ctx.fillRect(48, H - 150, W - 96, 68);
+  ctx.strokeStyle = "#b48a1e";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(48, H - 150, W - 96, 68);
+  ctx.fillStyle = "#0b1120";
+  ctx.textAlign = "center";
+  ctx.font = "bold 17px Segoe UI, Tahoma, Arial";
+  ctx.fillText("رقم بطاقة الولاء الرسمي (للتحقق والاستلام)", W / 2, H - 122);
+  ctx.font = "bold 28px Consolas, monospace";
+  ctx.fillText(card.claim_code || ("CARD-" + card.card_id), W / 2, H - 90);
+
+  // Reward & Footer
+  ctx.fillStyle = "#a7f3d0";
+  ctx.font = "bold 16px Segoe UI, Tahoma, Arial";
+  ctx.fillText("المكافأة المستحقة: " + (cfg.reward_text || ""), W / 2, H - 56);
+  ctx.fillStyle = "rgba(203,213,225,0.55)";
+  ctx.font = "12px Segoe UI, Tahoma, Arial";
+  ctx.fillText("شركة ISC للحلول البرمجية", W / 2, H - 34);
+
+  if (catalog.warehouse_logo) {
+    const img = new Image();
+    img.onload = () => {
+      // Draw warehouse logo top-left
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(50, 44, 96, 70);
+      ctx.drawImage(img, 54, 48, 88, 62);
+      drawSealContent(img);
+    };
+    img.onerror = () => drawSealContent(null);
+    img.src = catalog.warehouse_logo;
+  } else {
+    drawSealContent(null);
+  }
+}
+
+downloadLoyaltyCardPdf = function() {
+  if (!catalog.loyalty_card) return;
+  document.getElementById("loyaltyExportModal").classList.add("open");
+  setTimeout(drawLoyaltyCardOnCanvas, 60);
+};
+
+function saveLoyaltyCanvasPng() {
+  const cv = document.getElementById("loyaltyCardCanvas");
+  const card = catalog.loyalty_card;
+  if (!cv || !card) return;
+  try {
+    const dataUrl = cv.toDataURL("image/png");
+    const a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = `بطاقة_الولاء_${card.claim_code || card.card_id}.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showToast("✅ تم تنزيل صورة بطاقة الولاء على هاتفك!");
+  } catch (e) {
+    showToast("اضغط مطولاً على البطاقة لحفظ الصورة، أو استخدم زر طباعة/PDF");
+  }
+}
+
+function printLoyaltyInApp() {
+  const cv = document.getElementById("loyaltyCardCanvas");
+  const area = document.getElementById("loyaltyInAppPrintArea");
+  if (!cv || !area) return;
+  area.innerHTML = `<div style="text-align:center;padding:10px;"><img src="${cv.toDataURL('image/png')}" style="max-width:100%;height:auto;"></div>`;
+  area.style.display = "block";
+  window.print();
+  setTimeout(() => { area.style.display = "none"; }, 500);
+}
+
+// WebView-Safe WhatsApp Launcher
+sendLoyaltyClaimWhatsApp = function() {
+  const card = catalog.loyalty_card;
+  if (!card || !card.claim_code) return;
+  const text = `مرحباً إدارة ${catalog.warehouse_name || ''}%0Aتمت تعبئة بطاقة الولاء الخاصة بنا بالكامل ✅%0A🏥 الصيدلية: ${profile.pharmacy_name}%0A📍 المنطقة: ${profile.region_name || ''}%0A🏅 رقم البطاقة الرسمي: ${card.claim_code}%0Aيرجى اعتماد المكافأة المستحقة، وشكراً لتعاونكم.`;
+  const cleanPhone = String(catalog.warehouse_phone || "").replace(/[^\d]/g, "");
+  const waPhone = cleanPhone.startsWith("09") ? ("963" + cleanPhone.slice(1)) : cleanPhone;
+  const url = waPhone ? `https://wa.me/${waPhone}?text=${text}` : `https://wa.me/?text=${text}`;
+  const a = document.createElement("a");
+  a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+};
+
+
+// ==================== V6 UX Overhaul: Facility Type + Mutually Exclusive Offer Multiplier vs Free Qty + Explicit Add/Update/Trash Buttons ====================
+let prodDrafts = {}; // key -> { mode: 'qty'|'offer', qty: number, offerIdx: number, offerMult: number }
+
+openProfileModal = function() {
+  const fType = profile.facility_type || "صيدلية";
+  const rawName = String(profile.pharmacy_name || "").trim();
+  const strippedName = rawName.replace(/^(?:صيدلية|مركز\s+تجميل|مركز|محل\s+تجاري|محل|سوبر\s*ماركت|مول|عيادة|مستودع)\s+/, "").trim();
+  const tSel = document.getElementById("profType");
+  if (tSel) tSel.value = fType;
+  document.getElementById("profName").value = strippedName || rawName;
+  document.getElementById("profRegion").value = profile.region_name || "";
+  document.getElementById("profAddress").value = profile.address || "";
+  document.getElementById("profPhone").value = profile.phone || "";
+  document.getElementById("profileModal").classList.add("open");
+};
+
+saveProfile = function() {
+  const fType = (document.getElementById("profType")?.value || "صيدلية").trim();
+  let rawN = (document.getElementById("profName").value || "").trim();
+  if (!rawN) { alert("يرجى إدخال اسم المنشأة / الصيدلية"); return; }
+  // Avoid doubling prefix if user typed "صيدلية الشفاء" while selecting "صيدلية"
+  const cleanBase = rawN.replace(/^(?:صيدلية|مركز\s+تجميل|مركز|محل\s+تجاري|محل|سوبر\s*ماركت|مول|عيادة|مستودع)\s+/, "").trim() || rawN;
+  const fullName = `${fType} ${cleanBase}`;
+  profile = {
+    facility_type: fType,
+    base_name: cleanBase,
+    pharmacy_name: fullName,
+    region_name: document.getElementById("profRegion").value.trim(),
+    address: document.getElementById("profAddress").value.trim(),
+    phone: document.getElementById("profPhone").value.trim()
+  };
+  localStorage.setItem("ISC_PHARM_PROFILE_V4", JSON.stringify(profile));
+  document.getElementById("profileModal").classList.remove("open");
+  loadCatalog(true);
+};
+
+function getProdDraft(key, pr) {
+  if (!prodDrafts[key]) {
+    const inC = cart[key];
+    if (inC && Number(inC.qty || 0) > 0) {
+      const offers = (pr.offers || []).filter(o => o.audience !== "rep");
+      if (inC.offer_label && offers.length > 0) {
+        const oi = offers.findIndex(o => (o.label || (o.qty + "+" + o.bonus)) === inC.offer_label);
+        if (oi >= 0) {
+          const mult = Math.max(1, Math.round(Number(inC.qty) / Math.max(1, Number(offers[oi].qty || 1))));
+          prodDrafts[key] = { mode: "offer", qty: 0, offerIdx: oi, offerMult: mult };
+          return prodDrafts[key];
+        }
+      }
+      prodDrafts[key] = { mode: "qty", qty: Number(inC.qty || 0), offerIdx: -1, offerMult: 1 };
+    } else {
+      prodDrafts[key] = { mode: "qty", qty: 0, offerIdx: -1, offerMult: 1 };
+    }
+  }
+  return prodDrafts[key];
+}
+
+function selectProdOfferV6(comp, item, offerIdx) {
+  const pr = findProduct(comp, item); if (!pr) return;
+  const key = normAr(comp) + "||" + normAr(item);
+  const d = getProdDraft(key, pr);
+  if (d.mode === "offer" && d.offerIdx === offerIdx) {
+    // Clicking active offer again deselects it and re-enables free qty below
+    d.mode = "qty";
+    d.offerIdx = -1;
+    d.offerMult = 1;
+  } else {
+    // Selecting an offer disables free qty below and defaults multiplier to 1 bundle
+    d.mode = "offer";
+    d.offerIdx = offerIdx;
+    d.offerMult = 1;
+    d.qty = 0;
+  }
+  renderActiveProducts(); renderOffersTab();
+}
+
+function stepOfferMultV6(comp, item, delta) {
+  const pr = findProduct(comp, item); if (!pr) return;
+  const key = normAr(comp) + "||" + normAr(item);
+  const d = getProdDraft(key, pr);
+  if (d.mode !== "offer") return;
+  const next = d.offerMult + delta;
+  if (next <= 0) {
+    d.mode = "qty"; d.offerIdx = -1; d.offerMult = 1;
+  } else {
+    d.offerMult = next;
+  }
+  renderActiveProducts(); renderOffersTab();
+}
+
+function setOfferMultV6(comp, item, val) {
+  const pr = findProduct(comp, item); if (!pr) return;
+  const key = normAr(comp) + "||" + normAr(item);
+  const d = getProdDraft(key, pr);
+  const n = parseInt(val || "1", 10) || 0;
+  if (n <= 0) { d.mode = "qty"; d.offerIdx = -1; d.offerMult = 1; }
+  else { d.mode = "offer"; d.offerMult = n; d.qty = 0; }
+  renderActiveProducts(); renderOffersTab();
+}
+
+function setFreeQtyDraftV6(comp, item, val) {
+  const pr = findProduct(comp, item); if (!pr) return;
+  const key = normAr(comp) + "||" + normAr(item);
+  const d = getProdDraft(key, pr);
+  const q = Math.max(0, parseInt(val || "0", 10) || 0);
+  d.mode = "qty";
+  d.offerIdx = -1;
+  d.offerMult = 1;
+  d.qty = q;
+  renderActiveProducts(); renderOffersTab();
+}
+
+function stepFreeQtyDraftV6(comp, item, delta) {
+  const pr = findProduct(comp, item); if (!pr) return;
+  const key = normAr(comp) + "||" + normAr(item);
+  const d = getProdDraft(key, pr);
+  if (d.mode === "offer") return;
+  d.qty = Math.max(0, Number(d.qty || 0) + delta);
+  renderActiveProducts(); renderOffersTab();
+}
+
+function commitDraftToCartV6(comp, item) {
+  const pr = findProduct(comp, item); if (!pr) return;
+  const key = normAr(comp) + "||" + normAr(item);
+  const d = getProdDraft(key, pr);
+  const offers = (pr.offers || []).filter(o => o.audience !== "rep");
+
+  let finalQty = 0, finalBon = 0, extraDisc = 0, offerLbl = "";
+  if (d.mode === "offer" && d.offerIdx >= 0 && offers[d.offerIdx]) {
+    const o = offers[d.offerIdx];
+    const mult = Math.max(1, Number(d.offerMult || 1));
+    finalQty = mult * Number(o.qty || 0);
+    finalBon = mult * Number(o.bonus || 0);
+    extraDisc = Number(o.extra_disc_pct || 0);
+    offerLbl = o.label || (o.qty + "+" + o.bonus);
+  } else {
+    finalQty = Math.max(0, Number(d.qty || 0));
+    finalBon = 0;
+    extraDisc = 0;
+    offerLbl = "";
+  }
+
+  if (finalQty <= 0) {
+    showToast("⚠️ اختر عرضاً أو أدخل العدد المطلوب أولاً قبل الإضافة للسلة");
+    return;
+  }
+
+  const wasInCart = Boolean(cart[key] && Number(cart[key].qty || 0) > 0);
+  cart[key] = {
+    company_name: pr.company_name, item_name: pr.item_name,
+    net_price: Number(pr.net_price || 0), public_price: Number(pr.public_price || 0),
+    qty: finalQty, bonus: finalBon, extra_disc_pct: extraDisc, offer_label: offerLbl
+  };
+  saveCart();
+  showToast(wasInCart
+    ? `✅ تم تحديث [${pr.item_name}] بالسلة (${fmtInt(finalQty)}${finalBon > 0 ? ' + ' + fmtInt(finalBon) + ' بونص' : ''})`
+    : `🛒 تمت إضافة [${pr.item_name}] إلى السلة (${fmtInt(finalQty)}${finalBon > 0 ? ' + ' + fmtInt(finalBon) + ' بونص' : ''})`);
+  renderActiveProducts(); renderOffersTab(); renderCart();
+}
+
+function removeFromCartV6(comp, item) {
+  const key = normAr(comp) + "||" + normAr(item);
+  delete cart[key];
+  prodDrafts[key] = { mode: "qty", qty: 0, offerIdx: -1, offerMult: 1 };
+  saveCart();
+  showToast(`🗑️ تمت إزالة [${item}] من السلة`);
+  renderActiveProducts(); renderOffersTab(); renderCart();
+}
+
+productCardHtml = function(pr) {
+  const key = normAr(pr.company_name) + "||" + normAr(pr.item_name);
+  const inC = cart[key];
+  const isInCart = Boolean(inC && Number(inC.qty || 0) > 0);
+  const d = getProdDraft(key, pr);
+  const directDisc = getDirectItemDiscount(pr);
+  const netP = Number(pr.net_price || 0);
+  let effNet = netP;
+  let discBadgeHtml = "";
+  if (directDisc) {
+    if (directDisc.discount_type === "fixed") {
+      effNet = Math.max(0, netP - Number(directDisc.discount_value || 0));
+      discBadgeHtml = `<span class="app-disc-badge">🔥 حسم تطبيق -${fmtInt(directDisc.discount_value)}</span>`;
+    } else {
+      effNet = Math.round(netP * (1 - Number(directDisc.discount_value || 0) / 100));
+      discBadgeHtml = `<span class="app-disc-badge">🔥 حسم تطبيق -${directDisc.discount_value}%</span>`;
+    }
+  }
+  const stk = Number(pr.stock_qty || 0);
+  const avHtml = stk > 50 ? `<span class="avail-pill avail-ok">✔ متوفر</span>` : (stk > 10 ? `<span class="avail-pill avail-quota">⚖️ حصة</span>` : `<span class="avail-pill avail-low">⚡ محدود</span>`);
+
+  const offers = (pr.offers || []).filter(o => o.audience !== "rep");
+  const safeC = esc(pr.company_name).replace(/'/g,"\\'");
+  const safeI = esc(pr.item_name).replace(/'/g,"\\'");
+
+  // Build explicit offers block + bundle multiplier (disables free qty when active)
+  let offersHtml = "";
+  if (offers.length > 0) {
+    const rows = offers.map((o, idx) => {
+      const isSel = (d.mode === "offer" && d.offerIdx === idx);
+      const extra = Number(o.extra_disc_pct || 0) > 0 ? ` • حسم ${o.extra_disc_pct}%` : "";
+      const tag = o.type === "exceptional" ? "🌟 استثنائي" : "🎁 عرض";
+      return `<div class="offer-row-v6 ${o.type === 'exceptional' ? 'exc' : ''} ${isSel ? 'selected' : ''}" onclick="selectProdOfferV6('${safeC}','${safeI}',${idx})">
+        <span>${isSel ? '☑ ' : '☐ '}${tag}: <b>${o.qty} + ${o.bonus}</b>${extra}</span>
+        <span style="font-size:10px;opacity:0.9;">${isSel ? 'محدد ✓' : 'اختر'}</span>
+      </div>`;
+    }).join("");
+
+    let multBar = "";
+    if (d.mode === "offer" && d.offerIdx >= 0 && offers[d.offerIdx]) {
+      const ao = offers[d.offerIdx];
+      const totQ = d.offerMult * Number(ao.qty || 0);
+      const totB = d.offerMult * Number(ao.bonus || 0);
+      multBar = `<div class="offer-mult-bar">
+        <span>كم عرض؟ (${fmtInt(totQ)}+${fmtInt(totB)})</span>
+        <div class="mult-ctrl">
+          <button type="button" class="mult-btn" onclick="stepOfferMultV6('${safeC}','${safeI}',1)">▲</button>
+          <input type="number" min="1" class="mult-inp" value="${d.offerMult}" onchange="setOfferMultV6('${safeC}','${safeI}',this.value)">
+          <button type="button" class="mult-btn" style="background:#64748b;" onclick="stepOfferMultV6('${safeC}','${safeI}',-1)">▼</button>
+        </div>
+      </div>`;
+    }
+    offersHtml = `<div class="offer-box-v6">${rows}${multBar}</div>`;
+  } else if (pr.offer_text) {
+    offersHtml = `<div class="offers-wrap"><span class="offer-chip">🎁 ${esc(pr.offer_text)}</span></div>`;
+  }
+
+  // Determine if draft differs from what is currently in cart
+  let draftQty = d.qty, draftBon = 0;
+  if (d.mode === "offer" && d.offerIdx >= 0 && offers[d.offerIdx]) {
+    draftQty = d.offerMult * Number(offers[d.offerIdx].qty || 0);
+    draftBon = d.offerMult * Number(offers[d.offerIdx].bonus || 0);
+  }
+  const isDirty = isInCart && (Number(inC.qty) !== Number(draftQty) || Number(inC.bonus || 0) !== Number(draftBon));
+  const freeDisabled = (d.mode === "offer" && d.offerIdx >= 0);
+
+  const imgBox = pr.image_url
+    ? `<div class="prod-img"><img src="${esc(pr.image_url)}" loading="lazy" alt="${esc(pr.item_name)}"></div>`
+    : `<div class="prod-img"><span style="font-size:32px;opacity:0.4;">💊</span></div>`;
+
+  const actionBtnHtml = !isInCart
+    ? `<button type="button" class="btn-add-cart" onclick="commitDraftToCartV6('${safeC}','${safeI}')">🛒 إضافة للسلة</button>`
+    : (isDirty
+        ? `<button type="button" class="btn-add-cart dirty" onclick="commitDraftToCartV6('${safeC}','${safeI}')">✏️ حفظ التعديل بالسلة</button><button type="button" class="btn-trash-cart" title="إزالة من السلة" onclick="removeFromCartV6('${safeC}','${safeI}')">🗑️</button>`
+        : `<button type="button" class="btn-add-cart added" onclick="commitDraftToCartV6('${safeC}','${safeI}')">✅ تمت الإضافة (${fmtInt(inC.qty)}${inC.bonus > 0 ? '+' + fmtInt(inC.bonus) : ''})</button><button type="button" class="btn-trash-cart" title="إزالة من السلة" onclick="removeFromCartV6('${safeC}','${safeI}')">🗑️</button>`);
+
+  return `<div class="prod-card ${isInCart ? 'in-cart' : ''}">
+    ${discBadgeHtml}
+    ${imgBox}
+    <div class="prod-info">
+      <div class="prod-name">${esc(pr.item_name)}</div>
+      <div class="prod-comp">${esc(pr.company_name)} ${avHtml}</div>
+      <div class="price-row">
+        <span class="price-net">${fmtInt(effNet)} ل.س</span>
+        ${effNet < netP ? `<span class="price-old">${fmtInt(netP)}</span>` : ''}
+        ${pr.public_price ? `<span class="price-pub">عموم: ${fmtInt(pr.public_price)}</span>` : ''}
+      </div>
+      ${offersHtml}
+    </div>
+    <div class="prod-ctrl">
+      <div class="qty-bar ${freeDisabled ? 'disabled-by-offer' : ''}" title="${freeDisabled ? 'العدد الحر معطّل لاختيارك عرضاً أعلاه' : 'أدخل العدد الحر (بدون عرض)'}">
+        <button type="button" class="qty-btn" ${freeDisabled ? 'disabled' : ''} onclick="stepFreeQtyDraftV6('${safeC}','${safeI}', 1)">+</button>
+        <input class="qty-inp" type="number" min="0" ${freeDisabled ? 'disabled' : ''} value="${freeDisabled ? '' : (d.qty || '')}" placeholder="${freeDisabled ? 'مغلق (تم اختيار عرض)' : 'العدد بدون عرض'}" onchange="setFreeQtyDraftV6('${safeC}','${safeI}', this.value)">
+        <button type="button" class="qty-btn" style="background:#64748b;" ${freeDisabled ? 'disabled' : ''} onclick="stepFreeQtyDraftV6('${safeC}','${safeI}', -1)">−</button>
+      </div>
+      <div class="card-action-row">${actionBtnHtml}</div>
+    </div>
+  </div>`;
+};
+
+// Also add trash bin button inside Cart tab rows and sync prodDrafts when cart is cleared
+const _origClearCartV6 = clearCart;
+clearCart = function() {
+  _origClearCartV6();
+  prodDrafts = {};
+};
+
+
+// ==================== V7: تتبع مراحل الطلبية (موافقة -> تحضير -> توصيل -> تسليم) + توافق أندرويد وآيفون ====================
+function getOrderStageInfoV7(o) {
+  let st = String(o.order_status || "").trim().toLowerCase();
+  const dist = String(o.distributor_name || "").trim();
+  if (!st) {
+    if (dist || String(o.notes || "").includes("[موزع:")) st = "delivering";
+    else if (o.is_printed) st = "preparing";
+    else st = "pending";
+  }
+  if (st === "delivered") {
+    return {
+      stepIdx: 4, cls: "ord-st-delivered",
+      text: "🎉 تم تسليم الطلبية بنجاح" + (dist ? ` (بواسطة الموزّع: ${dist})` : "")
+    };
+  }
+  if (st === "delivering") {
+    return {
+      stepIdx: 3, cls: "ord-st-delivering",
+      text: "🚚 جاري التوصيل — الطلبية في الطريق إليك" + (dist ? ` مع الموزّع: ${dist}` : " مع الموزّع")
+    };
+  }
+  if (st === "preparing") {
+    return {
+      stepIdx: 2, cls: "ord-st-preparing",
+      text: "📦 جاري التحضير بانتظار إرسالها مع الموزّع"
+    };
+  }
+  if (st === "approved") {
+    return {
+      stepIdx: 1, cls: "ord-st-approved",
+      text: "✅ تمت الموافقة على الطلبية — بانتظار التحضير"
+    };
+  }
+  return {
+    stepIdx: 0, cls: "ord-st-pending",
+    text: "⏳ تم استلام الطلبية — بانتظار موافقة الإدارة"
+  };
+}
+
+renderMyOrders = function() {
+  const ords = catalog.orders || [];
+  const stepNames = ["1. موافقة", "2. تحضير", "3. توصيل", "4. تسليم"];
+  document.getElementById("myOrdersWrap").innerHTML = ords.length > 0
+    ? ords.map(o => {
+        const info = getOrderStageInfoV7(o);
+        const stepperHtml = `<div class="ord-stepper">${stepNames.map((nm, i) => {
+          const n = i + 1;
+          const cls = info.stepIdx > n ? "done" : (info.stepIdx === n ? "active" : "");
+          return `<div class="ord-step ${cls}">${info.stepIdx >= n ? "✓ " : ""}${nm}</div>`;
+        }).join("")}</div>`;
+        return `<div class="box-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <b style="font-size:14px;">📦 طلبية #${fmtInt(o.order_id)}</b>
+            <span style="font-size:11px;color:var(--muted);direction:ltr;">${esc(String(o.created_at || '').slice(0,16))}</span>
+          </div>
+          <div class="ord-status-banner ${info.cls}">${esc(info.text)}</div>
+          ${stepperHtml}
+          <div style="font-size:12px;white-space:pre-wrap;line-height:1.6;margin-bottom:6px;background:var(--card-2);padding:7px 9px;border-radius:9px;">${esc(o.items_text)}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;border-top:1px solid var(--border);padding-top:7px;">
+            <div>
+              <b style="color:var(--brand-btn);font-size:14px;">الصافي: ${fmtInt(o.total_amount)} ل.س</b>
+              ${Number(o.discount_amount || 0) > 0 ? `<div style="font-size:11px;color:#059669;font-weight:800;">🎉 وفّرت: ${fmtInt(o.discount_amount)} ل.س</div>` : ''}
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              ${o.items_json ? `<button class="btn btn-soft" style="padding:5px 10px;font-size:11.5px;" onclick="reorderPastOrder('${o.order_id}')">🔄 إعادة طلب</button>` : ''}
+            </div>
+          </div>
+        </div>`;
+      }).join("")
+    : `<div class="box-card" style="text-align:center;color:var(--muted);padding:24px;">لم تقم بإرسال أي طلبيات بعد.</div>`;
+};
+
+// Smart iOS vs Android Forced Update Handler
+const _origCheckUpdV7 = checkAppUpdateStatus;
+checkAppUpdateStatus = function() {
+  _origCheckUpdV7();
+  const isIos = /iPad|iPhone|iPod/i.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const apkBtn = document.getElementById("fuApkLink");
+  if (isIos && apkBtn) {
+    // On iPhone/iPad, hide Android .apk download button; live reload updates immediately!
+    apkBtn.style.display = "none";
+  }
+};
+
 </script>
 </body>
 </html>
